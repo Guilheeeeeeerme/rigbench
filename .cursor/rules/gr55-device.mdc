@@ -1,13 +1,13 @@
 # GR-55 device layer
 
-- Routes SoT: `routes.ts`. Connected surface: `patchRoute` only. Legacy paths redirect.
-- Shell: `AppShell.tsx` — Exit · Sync · `Gr55Workspace` (no AI anywhere).
-- Workspace: `src/experience/IntentionWorkspace.tsx` plus `src/devices/gr55/intentions/`. What the musician sees: [docs/current/intention-workbench.md](../../docs/current/intention-workbench.md). No rhythm catalog.
-- Advanced opens from the Guitar sheet: `AdvancedPatchEditor.tsx` on `verifiedFieldHost` (same queue).
-- Connect / Exit: `connectionThunks.ts`. No port memory. SoT [docs/current/connection-resume.md](../../docs/current/connection-resume.md). Live MIDI in `connectionRuntime`, not Redux.
-- On connect: identify, then `readSystem` → system `load` → `readPatch` → `readPatchLocation`. No writes during discovery.
-- **Writes, save, authority**: [docs/current/intention-workbench.md](../../docs/current/intention-workbench.md) (Confirmed writes). One verified operation; the mirror updates from the readback.
+- Routes SoT: `routes.ts` (`conectar`, `show`, `setup`). Connected surfaces: Show and Setup. `/gr55/*` redirects to Connect.
+- Shell: `AppShell.tsx` — Exit · Show | Setup · Sync · `Gr55ShowWorkspace` (no AI anywhere).
+- Workspace: `src/experience/ShowScreen.tsx`, `SetupScreen.tsx` plus `src/devices/gr55/intentions/`. What the musician sees: [docs/current/show-setup.md](../../docs/current/show-setup.md). No rhythm catalog.
+- Advanced exists as `AdvancedPatchEditor.tsx` on `verifiedFieldHost` (same queue) but is not linked from Show or Setup.
+- Connect / Exit: `connectionThunks.ts`. No port memory. SoT [docs/current/connection-resume.md](../../docs/current/connection-resume.md). Live MIDI in `connectionRuntime`, not Redux. Exit lands on Connect.
+- On connect: identify, then `readSystem` → system `load` → `readPatch` → `readPatchLocation`. No writes during discovery; then land on Show.
+- **Writes, save, authority**: [docs/current/show-setup.md](../../docs/current/show-setup.md) (Confirmed writes). One verified operation; the mirror updates from the readback.
 - Instruments: `instrumentProfiles.ts`. Recipe PCM names: `intentions/translate.ts` (`LAYER_PCM`).
 - Field keys for Advanced: `pages.ts` (page ids frozen for Advanced tabs).
 - Fake pedal: `fakeDevice.ts` for tests and the DEV “simulated pedal” path. Not shown when SysEx is unavailable outside development.
-- Product SoT: `docs/current/intention-workbench.md`. Claims: `docs/current/capability-matrix.md`. Config taxonomy: `docs/current/gr55-config-scope.md`.
+- Product SoT: `docs/current/show-setup.md`. Claims: `docs/current/capability-matrix.md`. Config taxonomy: `docs/current/gr55-config-scope.md`.

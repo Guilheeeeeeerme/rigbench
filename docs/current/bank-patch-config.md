@@ -1,8 +1,8 @@
 # Advanced editor — legacy design notes
 
 > **Status: SUPERSEDED as IA.** Bank \| Global navigation is gone (and its page code was removed);
-> legacy hashes redirect to the intention workspace ([intention-workbench.md](./intention-workbench.md)).
-> **AdvancedPatchEditor** opens from the Guitar sheet, on the verified write queue.
+> legacy hashes redirect to Connect; live IA is [show-setup.md](./show-setup.md).
+> **AdvancedPatchEditor** remains on the verified write queue but is not linked from Show or Setup.
 > Scope taxonomy (SYSTEM vs patch): [gr55-config-scope.md](./gr55-config-scope.md).
 > Session-scoped design story: [../archive/studio-sessions.md](../archive/studio-sessions.md).
 
@@ -24,4 +24,4 @@
 ## Writes (unchanged law)
 
 Verified DT1, then the readback updates the mirror. USER slot WRITE stays explicit
-(`writeToUserSlotVerified`). See [intention-workbench.md](./intention-workbench.md).
+(`writeToUserSlotVerified`). See [show-setup.md](./show-setup.md).

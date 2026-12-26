@@ -1,11 +1,11 @@
 # Mobile platform truth
 
-> **Status: platform facts only.** Not shipped IA. The current screen is the intention workspace
-> ([intention-workbench.md](./intention-workbench.md)).
+> **Status: platform facts only.** Shipped IA is Connect → Show / Setup
+> ([show-setup.md](./show-setup.md)).
 > The Stage-era mobile brief stays in
 > [archive/research/mobile-gr55-system-prompt.md](../archive/research/mobile-gr55-system-prompt.md).
-> Do not follow that prompt for routes, Maestro, or Setup.
-> The root [README](../../README.md#what-you-need) points here for the Android USB-C note.
+> Do not follow that prompt for routes, Maestro, or legacy patch board.
+> The root [README](../../README.md#what-you-need) points here for the Android USB note.
 
 ## Platform truth
 
@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | **Chrome / Edge on a computer** | Supported | **Source of truth** today (`BrowserGate`, README) |
 | **Firefox (desktop)** | Works; extra SysEx permission notice | Supported with notice |
-| **Android Chrome + USB-C / OTG** | API category possible; **unverified** on GR-55 | Experimental research only |
+| **Android Chrome + USB-C / OTG** | API category possible; **unclaimed** on GR-55 | Open. GitHub Pages + tablet test not run — see [capability-matrix.md](./capability-matrix.md) |
 | **iPhone / iPad (any browser)** | **No Web MIDI** | Hard block; needs a future native MIDI bridge |
 | **Safari (desktop)** | No Web MIDI | Unsupported |
 

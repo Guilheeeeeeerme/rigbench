@@ -2,12 +2,12 @@
 
 - Precedence: **code** → `AGENTS.md` + `docs/current/` → `README.md` → `docs/archive/` (never overrides).
 - Ignore `docs/archive/prompt-v2-rigbench-palco.md` as a live briefing.
-- App after connect: **Patch** (`#/gr55/patch`) only — the intention workspace. Home + Connect otherwise. No AI in the MVP shell.
-- Product SoT: `docs/current/intention-workbench.md`. Hardware claims: `docs/current/capability-matrix.md`. Connect/Exit: `docs/current/connection-resume.md`.
+- App after connect: **Show** (`#/show`) and **Setup** (`#/setup`). Connect otherwise (`#/conectar`). No AI in the MVP shell.
+- Product SoT: `docs/current/show-setup.md`. Hardware claims: `docs/current/capability-matrix.md`. Connect/Exit: `docs/current/connection-resume.md`.
 - Authority: one verified operation at a time; the mirror updates from the readback. Save is an explicit verified USER write. Nothing but `rigbench.locale` is stored in the browser.
 - Do not rewrite `src/protocol/**` or `src/midi/**` unless the task explicitly requires it.
 - No Gemini/Google API keys in the repo, `.env`, logs, or fixtures.
-- UI strings only via `t()` / `useT()` in both dictionaries. The app opens in pt-BR. Policy: `docs/current/intention-workbench.md` (Language).
+- UI strings only via `t()` / `useT()` in both dictionaries. The app opens in pt-BR. Policy: `docs/current/show-setup.md` (Language).
 - Smallest sufficient change; prefer focused tests over the full matrix unless asked.
 - Read `AGENTS.md` and the matching `docs/current/` file before large GR-55 work.
 - **Docs audit (every IA/behavior change):** update or retire drift in `docs/current/`, `AGENTS.md`, `README.md`, `.cursor/rules/`; dedupe — one SoT, pointers elsewhere; never leave a second conflicting “home” story.

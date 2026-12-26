@@ -47,10 +47,9 @@ GUITAR ⇄ BASS is system-wide: confirm and warn that it affects all 297 user sl
 
 | Surface | Route | Role |
 | --- | --- | --- |
-| **Home** | `#/` | Pick GR-55 or a placeholder |
-| **Connect** | `#/gr55/conectar` | MIDI ports after a gesture; no remembered ports |
-| **Intention workspace** | `#/gr55/patch` | Current patch board. Anatomy: [intention-workbench.md](./intention-workbench.md) |
+| **Connect** | `#/conectar` | MIDI ports after a gesture; no remembered ports |
+| **Show** | `#/show` | Named USER sounds, mix, save. Default after connect. |
+| **Setup** | `#/setup` | Instrument/GK, sounds, recipes, mix, save |
 
-These are legacy first segments that **redirect** to `patch`: `bank`, `global`, `palco`,
-`estudio`, `maestro`, `configuracao`, `dispositivo`, `editor`, `setup`. Source of truth:
-`src/devices/gr55/routes.ts` (so do not advertise them in user-facing copy).
+`#/` and `/gr55/*` redirect to Connect. Anatomy: [show-setup.md](./show-setup.md). Legacy hash
+segments (`bank`, `global`, `palco`, `estudio`, `maestro`, …) are not live routes.

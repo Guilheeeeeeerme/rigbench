@@ -2,7 +2,7 @@
 
 > **Status:** Live. Source of truth for MIDI connect and leaving the app.
 > **Precedence:** code (`connectionThunks.ts`, `connectionRuntime.ts`, `Gr55Screen.tsx`, `src/session/tabLock.ts`) → this file → [AGENTS.md](../../AGENTS.md).
-> Experience: [intention-workbench.md](./intention-workbench.md).
+> Experience: [show-setup.md](./show-setup.md).
 
 ## Product rule
 
@@ -12,7 +12,7 @@ Discovery identifies family `0x5302` and does not write. **Ready** (`connected`)
 
 A second tab cannot take the writer lock (`navigator.locks`, name `rigbench-writer`). The screen says another tab is already connected. If the locks API is missing, this tab proceeds.
 
-**Exit** disconnects MIDI and returns Home. Nothing about the pedal is stored to clear.
+**Exit** disconnects MIDI and returns to **Connect** (`#/conectar`). Nothing about the pedal is stored to clear.
 
 **Sync** reads the system area, the sounding patch, and the position again. It does not copy a USER slot over the temporary patch.
 
@@ -29,10 +29,10 @@ Port names, recent tones, the fake pedal’s memory, and the slot cache are not 
 ## Flow
 
 ```
-Open /gr55/*  → Connect screen (no silent resume)
-Connect       → identify → writer lock → read system → read patch → read position
-              → phase connected
-Exit          → disconnect → Home
+Open (incl. /gr55/*)  → Connect screen (no silent resume)
+Connect               → identify → writer lock → read system → read patch → read position
+                      → phase connected → land on Show
+Exit                  → disconnect → Connect
 ```
 
 ## Uncertain state

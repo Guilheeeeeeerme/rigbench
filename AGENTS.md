@@ -16,36 +16,33 @@ Do **not** follow `docs/archive/prompt-v2-rigbench-palco.md` as a live briefing.
 
 Static React 19 + Vite + TypeScript app. Web MIDI SysEx to a Roland GR-55. No backend.
 The pedal is the only confirmed state. The browser stores the interface language (`rigbench.locale`) and nothing about the setup.
-The app opens in Brazilian Portuguese. Language policy: [docs/current/intention-workbench.md](./docs/current/intention-workbench.md) (Language).
+The app opens in Brazilian Portuguese. Language policy: [docs/current/show-setup.md](./docs/current/show-setup.md) (Language).
 **No AI** in the MVP shell.
 
-The GR-55 surface is an **intention workspace**: the sounding patch fills the screen. What each card shows is the product SoT below.
+After connect, the GR-55 surface is **Show** and **Setup**. Product flow:
 
 ```
-Home (GR-55 + placeholders)
-  → Connect (gesture, then a confirmed read; no silent resume)
-  → Patch board (no main-screen scroll)
-       previous / next stay with the pedal
-       Save sheet · Guitar sheet (Play Feel, then Advanced)
-       Read again · Exit → Home
+Connect → Show
+            Setup
 ```
 
-Product SoT: [docs/current/intention-workbench.md](./docs/current/intention-workbench.md).
+Product SoT: [docs/current/show-setup.md](./docs/current/show-setup.md).
 Hardware claims: [docs/current/capability-matrix.md](./docs/current/capability-matrix.md).
 Connect: [docs/current/connection-resume.md](./docs/current/connection-resume.md).
 Config scope (SYSTEM vs patch): [docs/current/gr55-config-scope.md](./docs/current/gr55-config-scope.md).
 
 | Route | Role |
 | --- | --- |
-| `#/` | **Home** — pick GR-55 or a placeholder device |
-| `#/gr55/conectar` | **Connect** — MIDI ports / simulated pedal in development |
-| `#/gr55/patch` | **Intention workspace** (only app route after connect) |
+| `#/` | Redirects to **Connect** |
+| `#/conectar` | **Connect** — MIDI ports / simulated pedal in development |
+| `#/show` | **Show** — named sounds, mix, save (default after connect) |
+| `#/setup` | **Setup** — instrument/GK, sounds, recipes, mix, save |
 
-Legacy hashes (`bank`, `global`, `maestro`, `palco`, `estudio`, `configuracao`, `dispositivo`, …) redirect to Patch.
+`/gr55/*` and legacy hashes (`bank`, `global`, `maestro`, `palco`, `estudio`, `configuracao`, `dispositivo`, …) redirect to Connect.
 
 ### Authority model
 
-Writes, the queue, and save: [intention-workbench.md](./docs/current/intention-workbench.md) (Confirmed writes). Connect, Exit, Sync, and storage: [connection-resume.md](./docs/current/connection-resume.md).
+Writes, the queue, and save: [show-setup.md](./docs/current/show-setup.md) (Confirmed writes). Connect, Exit, Sync, and storage: [connection-resume.md](./docs/current/connection-resume.md).
 
 - One operation at a time (`src/session/operationQueue.ts`). The mirror updates from the readback.
 - While that batch is on the wire, ignore pedal churn (`holdRemoteMirror`).
@@ -59,7 +56,7 @@ Writes, the queue, and save: [intention-workbench.md](./docs/current/intention-w
 - **Scope chips**: 🟠 temporary working copy · 🔵 pedal-wide system. Every control must make scope obvious.
 - **Writes**: patch and system parameters go out as verified DT1, then the readback updates the mirror. No ApplyBar / staging. No automatic USER write.
 - **No AI in the product shell.** There is no chat/copilot code (`src/maestro` was removed). Never commit API keys. Never invent SysEx addresses or live calibration meters.
-- **i18n**: UI strings through `t()` / `useT()` in both dictionaries. The app opens in pt-BR. Policy: [intention-workbench.md](./docs/current/intention-workbench.md) (Language). `npm run check:copy` must pass.
+- **i18n**: UI strings through `t()` / `useT()` in both dictionaries. The app opens in pt-BR. Policy: [show-setup.md](./docs/current/show-setup.md) (Language). `npm run check:copy` must pass.
 - **Data library is not code:** `docs/gr55-collection/` is a gitignored binary library. Never `git add` it, never let the app read its binaries, never rename a `.g5l`/`.mid` without its name-paired partner (see `docs/gr55-collection/AGENTS.md`).
 - Prefer targeted reads and the smallest sufficient change. Do not run broad refactors or the full test matrix unless asked.
 
@@ -69,9 +66,9 @@ Writes, the queue, and save: [intention-workbench.md](./docs/current/intention-w
 | --- | --- |
 | App Redux store (connection phase only) | `src/app/store/**` |
 | Visual UI (Linear dark) | `src/app/styles.css`, `index.html`, `docs/current/ui-guidelines.md` |
-| Experience (no device imports) | `src/experience/IntentionWorkspace.tsx` |
+| Experience (no device imports) | `src/experience/ShowScreen.tsx`, `SetupScreen.tsx` |
 | Intentions and the GR-55 translator | `src/intentions/`, `src/devices/gr55/intentions/` |
-| GR-55 shell | `Gr55Screen.tsx`, `AppShell.tsx`, `Gr55Workspace.tsx`, `ConnectScreen.tsx` |
+| GR-55 shell | `Gr55Screen.tsx`, `AppShell.tsx`, `Gr55ShowWorkspace.tsx`, `ConnectScreen.tsx` |
 | Recipe PCM names / GK starting points | `intentions/translate.ts` (`LAYER_PCM`), `instrumentProfiles.ts` |
 | Advanced escape hatch | `AdvancedPatchEditor.tsx`, `verifiedFieldHost.ts`, `pages.ts` |
 | Queue, tab lock, storage audit, save | `src/session/`, `sessionAuthority.ts`, `saveUserSlot.ts` |
@@ -115,4 +112,4 @@ Index: [docs/current/README.md](./docs/current/README.md) (app specs) ·
 
 - Match the user’s language in chat.
 - Code, commits, comments, and docs: **English**.
-- The app opens in Brazilian Portuguese; English is the switch. Policy: [intention-workbench.md](./docs/current/intention-workbench.md) (Language).
+- The app opens in Brazilian Portuguese; English is the switch. Policy: [show-setup.md](./docs/current/show-setup.md) (Language).

@@ -1,7 +1,7 @@
 # Capability matrix
 
 > **Status:** Live. What this repo is allowed to claim about a device.
-> **Precedence:** a row stays open until a hardware note is written here. Code and [intention-workbench.md](./intention-workbench.md) must not treat an open row as proven.
+> **Precedence:** a row stays open until a hardware note is written here. Code and [show-setup.md](./show-setup.md) must not treat an open row as proven.
 
 One GR-55 was read and then written on 12 Nov 2026 (Windows, MIDI port name `USB MIDI Interface`). That session measured the rows that say so. It did not PATCH WRITE a USER slot and it did not power-cycle the pedal. USER `03-1` (`StackOfSoloSynth`) was left as read. The simulated pedal covered the two recipes this patch refused, instrument activation, and a verified save to USER `02-1`.
 
@@ -20,5 +20,6 @@ One GR-55 was read and then written on 12 Nov 2026 (Windows, MIDI port name `USB
 | Brand, playing style, recipe label | Session RAM only. The screen says they vanish on reload | Not stored on the pedal |
 | Operation timeout | 12 seconds, provisional | Not measured |
 | Reading stays fresh | 20 seconds, provisional | Not measured |
+| Android Chrome USB to GR-55 | Unclaimed | Open. GitHub Pages + tablet test not run. |
 
 Until a row changes, the interface says that automatic saving has not been measured and that a verified save does not promise survival after the pedal is switched off.

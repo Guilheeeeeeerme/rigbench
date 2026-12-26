@@ -1,7 +1,7 @@
 # Recipes for common changes
 
 Run the verification commands in [AGENTS.md](../../AGENTS.md) after each recipe.
-Product IA SoT: [intention-workbench.md](./intention-workbench.md).
+Product IA SoT: [show-setup.md](./show-setup.md).
 
 ## Add or move a patch editor field
 
@@ -9,7 +9,7 @@ Product IA SoT: [intention-workbench.md](./intention-workbench.md).
 2. Place the field on exactly one section in `src/devices/gr55/pages.ts` (`keys` list).
 3. Mark essentials with `essentialKeys`; effect-type gating with `typeKey`; use `readOnlyKeys` when needed.
 4. `PAGE_IDS` and URL slugs are frozen — do not rename casually; use `editorHref(pageId, sectionSlug)`.
-5. If the UI needs a curated label (not the raw map name), follow [intention-workbench.md](./intention-workbench.md) (Language).
+5. If the UI needs a curated label (not the raw map name), follow [show-setup.md](./show-setup.md) (Language).
 6. Extend coverage tests in `gr55.test.ts` / page membership tests so every field still lands on one page.
 
 ## Add a system (🔵) field
@@ -19,13 +19,13 @@ Product IA SoT: [intention-workbench.md](./intention-workbench.md).
    ([gr55-config-scope.md](./gr55-config-scope.md)) or a captured dump.
 3. `systemState.ts` writes are **immediate DT1** — there is no staging layer; controls gate on
    an impact confirm dialog instead. Never queue a hidden write.
-4. Surface a system field from `systemMap.ts` on the Guitar sheet, or in Advanced when it is a patch field. There is no Setup section.
+4. Surface a system field from `systemMap.ts` on Setup (instrument block), or in Advanced when it is a patch field.
 5. Confirm dialogs must name what changes. Guitar/Bass mode needs the high-impact warning.
 6. Tests: `system.test.ts`. Unmeasured hardware claims stay in [capability-matrix.md](./capability-matrix.md).
 
 ## Add UI copy
 
-[intention-workbench.md](./intention-workbench.md) (Language). Add the key to `en.ts` and the same key to `pt-BR.ts`, then `npm run check:copy`.
+[show-setup.md](./show-setup.md) (Language). Add the key to `en.ts` and the same key to `pt-BR.ts`, then `npm run check:copy`.
 
 ## Change visual chrome
 

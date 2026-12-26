@@ -3,7 +3,7 @@
 > **Status:** Live. SoT for visual design of the Rigbench web UI.
 > **Precedence:** code (`src/app/styles.css`, `index.html`) → this file → [AGENTS.md](../../AGENTS.md).
 > Agents **must** follow this when changing any user-visible layout or chrome.
-> Product IA (Connect → intention workspace) lives in [intention-workbench.md](./intention-workbench.md) —
+> Product IA (Connect → Show / Setup) lives in [show-setup.md](./show-setup.md) —
 > see [glossary.md](./glossary.md) for surface names.
 
 ## Intent
@@ -76,20 +76,20 @@ docs update.
 
 - No Inter alternatives (Roboto, system stack as primary).
 - No warm cream / terracotta / purple-gradient marketing skins.
-- No second chrome layout beside the current patch board.
+- No second chrome layout beside Show / Setup.
 - No inventing a second accent that competes with `#5E6AD2` for chrome (scope chips excepted).
 
-## Current patch board
+## Show and Setup
 
-What the musician sees: [intention-workbench.md](./intention-workbench.md). Advanced notes: [bank-patch-config.md](./bank-patch-config.md).
+What the musician sees: [show-setup.md](./show-setup.md). Advanced notes: [bank-patch-config.md](./bank-patch-config.md).
 
-- The board fills the window and does not scroll. Cards use the same tokens as the shell. Tap targets stay at least 48px.
-- On a narrow window the two columns stack. Save and Guitar stay on the last row.
+- Show and Setup fill the shell body without main-screen scroll. Tap targets stay at least 48px.
+- On a narrow window blocks stack; mix and save stay reachable.
 
 ## Checklist before shipping UI
 
 1. Tokens only — no new hex for chrome colors.
 2. Inter still loaded; body still ~17px.
 3. Focus ring visible on keyboard path.
-4. The patch board and Connect stay readable on a phone-width viewport.
+4. Show, Setup, and Connect stay readable on a phone-width viewport.
 5. Update this file if you add a token; point from [docs/current/README.md](./README.md).

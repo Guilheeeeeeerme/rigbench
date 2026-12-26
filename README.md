@@ -3,17 +3,19 @@
 Run your guitar gear from the browser, on stage and off. Rigbench is a static web app that talks
 to the device over [Web MIDI](https://developer.mozilla.org/docs/Web/API/Web_MIDI_API): there is
 no backend, and nothing you edit leaves your computer. The published app is
-[guilheeeeeeerme.github.io/rigbench](https://guilheeeeeeerme.github.io/rigbench/). That build needs
-Chrome or Edge and a GR-55 on USB. The simulated pedal is only in `npm run dev`.
+[guilheeeeeeerme.github.io/rigbench](https://guilheeeeeeerme.github.io/rigbench/). Use **Chrome** on an
+Android tablet or a computer. Android USB to the GR-55 is **unmeasured** ([mobile-live-control.md](./docs/current/mobile-live-control.md)).
+iPad is blocked (no Web MIDI). A GR-55 on USB with the Roland driver is the supported path on computers.
+The simulated pedal is only in `npm run dev`.
 
 The app opens in Brazilian Portuguese. English is the **EN | PT-BR** switch. Docs and code stay
-English. Policy: [docs/current/intention-workbench.md](./docs/current/intention-workbench.md) (Language).
+English. Policy: [docs/current/show-setup.md](./docs/current/show-setup.md) (Language).
 The UI is a dark Linear-inspired shell (Inter, indigo accent) — see
 [docs/current/ui-guidelines.md](./docs/current/ui-guidelines.md).
 
 | Device       | Status                                                           |
 | ------------ | ---------------------------------------------------------------- |
-| Roland GR-55 | Home → Connect → intention workspace (WIP); connect is a gesture |
+| Roland GR-55 | Connect → Show / Setup (WIP); connect is a gesture |
 | Roland VG-99 | Coming soon                                                      |
 | BOSS GT-10   | Coming soon                                                      |
 
@@ -23,25 +25,24 @@ library in `docs/gr55-collection/` (data, not documentation; it is not in git).
 
 ## GR-55 (WIP)
 
-Intention workspace for the GR-55. You describe the instrument and the sound; the app writes only the fields that intention needs, then reads them back.
+Show and Setup for the GR-55. You pick named USER sounds on **Show**, prepare instrument, recipes, and new sounds on **Setup**; the app writes only the fields each intention needs, then reads them back.
 
 ```
-Home → Connect (a gesture, then a confirmed read) → Patch board
-         previous / next with the pedal
-         Save · Guitar · Read again · Exit → Home
+Connect (gesture, then a confirmed read) → Show
+                                              Setup
+         Read again · Exit → Connect
 ```
 
-- **Home.** Pick GR-55 (or a placeholder device).
-- **Connect.** [docs/current/connection-resume.md](./docs/current/connection-resume.md). Development builds can use a simulated pedal.
-- **Patch** (`#/gr55/patch`). The sounding patch fills the window. Previous and next stay with the
-  pedal. Save and Guitar open a sheet. Card anatomy:
-  [docs/current/intention-workbench.md](./docs/current/intention-workbench.md).
+- **Connect** (`#/conectar`). [docs/current/connection-resume.md](./docs/current/connection-resume.md). Development builds can use a simulated pedal.
+- **Show** (`#/show`). Named USER sounds grid, guitar/effects mix, save. Default after connect.
+- **Setup** (`#/setup`). Instrument and GK (🔵), named sounds, recipes, mix, save. Anatomy:
+  [docs/current/show-setup.md](./docs/current/show-setup.md).
 - **Authority.** The screen follows the last confirmed reading. A send acknowledgement is not enough.
   Connect, Exit, and Sync: [docs/current/connection-resume.md](./docs/current/connection-resume.md).
-- **Exit.** Top-left: disconnect and return Home. Ports are not remembered.
-- **No AI** in this MVP. Legacy `#/gr55/bank`, `#/gr55/global`, `#/gr55/maestro` redirect to Patch.
+- **Exit.** Top-left: disconnect and return to Connect. Ports are not remembered.
+- **No AI** in this MVP. `/gr55/*` and legacy hashes redirect to Connect.
 
-Product SoT: [docs/current/intention-workbench.md](./docs/current/intention-workbench.md).
+Product SoT: [docs/current/show-setup.md](./docs/current/show-setup.md).
 Hardware claims: [docs/current/capability-matrix.md](./docs/current/capability-matrix.md).
 Parameter taxonomy: [docs/current/gr55-config-scope.md](./docs/current/gr55-config-scope.md).
 
@@ -64,7 +65,7 @@ misbehaves on a real GR-55, please open an issue with the firmware version and w
   are shown as "a preset chosen on the pedal" and never written.
 - **Bass mode GK sets.** Only the name and the pickup are editable; the rest of the bass layout
   is not settled, so it is left to the pedal.
-- **No string meter.** The workspace does not draw level, accuracy, or latency. You hear the change.
+- **No string meter.** Show and Setup do not draw level, accuracy, or latency. You hear the change.
 - **Save.** “Saved and verified” means the USER slot we read back matched. It does not yet mean the
   sound is still there after the pedal is switched off. See the capability matrix.
 - **Panel patch changes.** The screen shows the time of the last check. Without a message from the
@@ -92,9 +93,11 @@ Not included yet: `.g5l` librarian files, and the read-only preset banks.
 
 ## What you need
 
-- **Chrome or Edge on a computer.** Safari and every browser on iPhone and iPad have no Web MIDI.
-  Firefox works, but asks for an extra permission before a page may send SysEx. Android Chrome over
-  USB-C is experimental and unverified; see [docs/current/mobile-live-control.md](./docs/current/mobile-live-control.md).
+- **Chrome on an Android tablet or a computer.** Safari and every browser on iPhone and iPad have no
+  Web MIDI (iPad blocked). Firefox works on desktop, but asks for an extra permission before a page
+  may send SysEx. Android Chrome USB to the GR-55 is **unmeasured** — see
+  [docs/current/mobile-live-control.md](./docs/current/mobile-live-control.md). Edge on a computer also
+  works for Web MIDI + SysEx.
 - **The page on HTTPS or `localhost`.** Browsers hide MIDI everywhere else.
 - **The GR-55 connected by USB**, with the Roland GR-55 driver installed. On Windows the pedal
   shows up in Device Manager with hardware ID `USB\VID_0582&PID_0127`; if it is listed as an
@@ -113,7 +116,7 @@ Open the address Vite prints (`http://localhost:5173`), pick the GR-55, allow MI
 choose the pedal's input and output ports.
 
 In the development build the connection screen also offers **Use a simulated pedal**, which lets
-you walk connect, the intention workspace, and a verified USER save with no hardware attached.
+you walk connect, Show, Setup, and a verified USER save with no hardware attached.
 
 | Script                  | What it does                                                       |
 | ----------------------- | ------------------------------------------------------------------ |
@@ -133,15 +136,15 @@ src/
   app/            Redux connection phase, styles
   shell/          Browser gate, device picker, language switch
   copy/           en.ts (key schema) and pt-BR.ts; the app opens in pt-BR
-  experience/     Intention screens. They do not import a device or SysEx
+  experience/     Show and Setup screens. They do not import a device or SysEx
   intentions/     Shared intention types
   session/        Serial queue, tab lock, storage allow-list
   midi/           Web MIDI access; the session that queues RQ1/DT1 messages 20 ms apart
   protocol/       Roland SysEx and the GR-55 patch address map (see Credits)
   devices/gr55/   GR-55 adapter and screens:
-    Gr55Screen.tsx, routes.ts     shell: Connect, legacy-hash redirects
-    AppShell.tsx                  app bar: Exit · Sync
-    Gr55Workspace.tsx             binds the GR-55 session to the experience
+    Gr55Screen.tsx, routes.ts     shell: Connect · Show · Setup; /gr55/* → Connect
+    AppShell.tsx                  app bar: Exit · Show | Setup · Sync
+    Gr55ShowWorkspace.tsx         binds the GR-55 session to Show / Setup
     ConnectScreen.tsx             MIDI port picker (+ simulated pedal in DEV)
     intentions/                   recipes and the confirmed-read session
     AdvancedPatchEditor.tsx       parameter editor on the same queue
@@ -152,13 +155,12 @@ src/
     fakeDevice.ts                 simulated pedal for tests and the dev build
 ```
 
-There is no parameter-by-parameter first screen. The workspace reads what a patch holds from the
-address map and changes it with musician-level controls; `pages.ts` stays the locale-free field-key
-source of truth for validation, with tests pinning every patch field to exactly one section. When
-something needs parameter-level care, the workspace's Advanced section is the escape hatch.
+Show and Setup read what a patch holds from the address map and change it with musician-level
+controls; `pages.ts` stays the locale-free field-key source of truth for validation (Advanced escape
+hatch, not linked from Show or Setup).
 
 Every string the interface shows lives in `src/copy/`. Language policy:
-[docs/current/intention-workbench.md](./docs/current/intention-workbench.md) (Language).
+[docs/current/show-setup.md](./docs/current/show-setup.md) (Language).
 
 What Rigbench keeps on your computer: the language, under `rigbench.locale`. Ports, recent tones,
 and pedal settings are not stored. Clearing the site's data forgets the language and nothing on

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type JSX } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type JSX } from 'react';
 import { useT } from '../copy';
 import type { Translate } from '../copy';
 import type {
@@ -17,14 +17,52 @@ const RECIPES: readonly RecipeId[] = [
   'solo-without-guitar',
 ];
 
+export interface SetupCalibration {
+  id: string;
+  label: string;
+  note: string;
+  playFeel: number;
+  lowVelocityCut: number;
+  velocityDynamics: number;
+}
+
 export interface SetupInstrument {
   id: string;
   label: string;
   note: string;
   confirmPickup: boolean;
   bassMode: boolean;
+  playFeel: number;
+  lowVelocityCut: number;
+  velocityDynamics: number;
+  sensSeed: number;
+  scaleMm: number;
+  defaultCalibrationId?: string;
   pickups: readonly { id: string; label: string }[];
-  calibrations: readonly { id: string; label: string; note: string }[];
+  calibrations: readonly SetupCalibration[];
+}
+
+function calibrationOfChoice(
+  instrument: SetupInstrument,
+  calibrationId: string,
+): SetupCalibration | undefined {
+  if (!instrument.calibrations.length) return undefined;
+  return (
+    instrument.calibrations.find((item) => item.id === calibrationId) ??
+    instrument.calibrations.find((item) => item.id === instrument.defaultCalibrationId) ??
+    instrument.calibrations[0]
+  );
+}
+
+function gkDefaults(instrument: SetupInstrument, calibrationId: string) {
+  const cal = calibrationOfChoice(instrument, calibrationId);
+  return {
+    playFeel: cal?.playFeel ?? instrument.playFeel,
+    lowVelocityCut: cal?.lowVelocityCut ?? instrument.lowVelocityCut,
+    velocityDynamics: cal?.velocityDynamics ?? instrument.velocityDynamics,
+    sensSeed: instrument.sensSeed,
+    scaleMm: instrument.scaleMm,
+  };
 }
 
 function recipeLabel(t: Translate, id: RecipeId): string {
@@ -109,6 +147,9 @@ export function SetupScreen(props: {
   const [guitarLevel, setGuitarLevel] = useState(confirmed?.normalLevel ?? 0);
   const [effectsFader, setEffectsFader] = useState(confirmed?.effectsFader ?? 0);
   const [instrumentId, setInstrumentId] = useState(props.instruments[0]?.id ?? '');
+  const [calibrationId, setCalibrationId] = useState(
+    props.instruments[0]?.defaultCalibrationId ?? props.instruments[0]?.calibrations[0]?.id ?? '',
+  );
   const [pickup, setPickup] = useState('');
   const [scale, setScale] = useState('');
   const [feel, setFeel] = useState(confirmed?.gk?.playFeel ?? 3);
@@ -122,17 +163,33 @@ export function SetupScreen(props: {
   const [notice, setNotice] = useState<string>();
   const [naming, setNaming] = useState(false);
   const [soundName, setSoundName] = useState('');
+  const gkHold = useRef(false);
+
+  const seedGkFromConfirmed = (gk: NonNullable<NonNullable<typeof confirmed>['gk']>) => {
+    setFeel(gk.playFeel);
+    setCut(gk.lowVelocityCut);
+    setDynamics(gk.velocityDynamics);
+    setSens([0, 1, 2, 3, 4, 5].map((index) => gk.sens[index] ?? 0));
+  };
+
+  const loadInstrumentDefaults = (next: SetupInstrument, nextCalibrationId: string) => {
+    const defaults = gkDefaults(next, nextCalibrationId);
+    setFeel(defaults.playFeel);
+    setCut(defaults.lowVelocityCut);
+    setDynamics(defaults.velocityDynamics);
+    setSens([0, 1, 2, 3, 4, 5].map(() => defaults.sensSeed));
+    setScale(String(defaults.scaleMm));
+    gkHold.current = true;
+  };
 
   useEffect(() => {
     if (!confirmed) return;
     setGuitarLevel(confirmed.normalLevel);
     setEffectsFader(confirmed.effectsFader);
+    if (gkHold.current) return;
     const gk = confirmed.gk;
     if (!gk) return;
-    setFeel(gk.playFeel);
-    setCut(gk.lowVelocityCut);
-    setDynamics(gk.velocityDynamics);
-    setSens([0, 1, 2, 3, 4, 5].map((index) => gk.sens[index] ?? 0));
+    seedGkFromConfirmed(gk);
   }, [confirmed]);
 
   const instrument =
@@ -160,6 +217,7 @@ export function SetupScreen(props: {
     const intention: MusicalIntention = {
       kind: 'instrument',
       profileId: instrument.id,
+      calibrationId: calibrationId || undefined,
       puType: pickup || undefined,
       scaleMm: scaleMm != null && Number.isFinite(scaleMm) ? scaleMm : undefined,
     };
@@ -168,6 +226,7 @@ export function SetupScreen(props: {
       report(plan);
       return;
     }
+    gkHold.current = true;
     setPendingInstrument(intention);
     setPreview(plan);
     setNotice(undefined);
@@ -194,6 +253,9 @@ export function SetupScreen(props: {
         .then((calibration) => {
           report(calibration);
           if (calibration.ok) {
+            gkHold.current = false;
+            const gk = props.session.getState().confirmed?.gk;
+            if (gk) seedGkFromConfirmed(gk);
             setPreview(null);
             setPendingInstrument(null);
           }
@@ -280,8 +342,15 @@ export function SetupScreen(props: {
                 value={instrument?.id ?? ''}
                 disabled={busy}
                 onChange={(event) => {
-                  setInstrumentId(event.target.value);
+                  const nextId = event.target.value;
+                  const next =
+                    props.instruments.find((item) => item.id === nextId) ?? props.instruments[0];
+                  setInstrumentId(nextId);
                   setPickup('');
+                  const nextCalibrationId =
+                    next?.defaultCalibrationId ?? next?.calibrations[0]?.id ?? '';
+                  setCalibrationId(nextCalibrationId);
+                  if (next) loadInstrumentDefaults(next, nextCalibrationId);
                 }}
               >
                 {props.instruments.map((item) => (
@@ -308,13 +377,44 @@ export function SetupScreen(props: {
                 </select>
               </label>
             )}
+            {instrument && instrument.calibrations.length > 0 && (
+              <label>
+                <select
+                  aria-label={
+                    instrument.calibrations.find((item) => item.id === calibrationId)?.label ??
+                    instrument.calibrations[0]?.label
+                  }
+                  value={calibrationId}
+                  disabled={busy}
+                  onChange={(event) => {
+                    const nextId = event.target.value;
+                    setCalibrationId(nextId);
+                    const cal = calibrationOfChoice(instrument, nextId);
+                    if (!cal) return;
+                    gkHold.current = true;
+                    setFeel(cal.playFeel);
+                    setCut(cal.lowVelocityCut);
+                    setDynamics(cal.velocityDynamics);
+                  }}
+                >
+                  {instrument.calibrations.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               {t('intention.scale')}
               <input
                 inputMode="numeric"
                 value={scale}
                 disabled={busy}
-                onChange={(event) => setScale(event.target.value)}
+                onChange={(event) => {
+                  gkHold.current = true;
+                  setScale(event.target.value);
+                }}
               />
             </label>
             <div className="setup-sens" role="group" aria-label={t('intention.sens')}>
@@ -330,6 +430,7 @@ export function SetupScreen(props: {
                     onChange={(event) => {
                       const next = [...sens];
                       next[index] = clampInt(event.target.value, 0, 100, value);
+                      gkHold.current = true;
                       setSens(next);
                     }}
                   />
@@ -344,7 +445,10 @@ export function SetupScreen(props: {
                 max={5}
                 value={feel}
                 disabled={busy}
-                onChange={(event) => setFeel(Number(event.target.value))}
+                onChange={(event) => {
+                  gkHold.current = true;
+                  setFeel(Number(event.target.value));
+                }}
               />
               <output>{feel}</output>
             </label>
@@ -356,7 +460,10 @@ export function SetupScreen(props: {
                 max={10}
                 value={cut}
                 disabled={busy}
-                onChange={(event) => setCut(Number(event.target.value))}
+                onChange={(event) => {
+                  gkHold.current = true;
+                  setCut(Number(event.target.value));
+                }}
               />
               <output>{cut}</output>
             </label>
@@ -368,7 +475,10 @@ export function SetupScreen(props: {
                 max={10}
                 value={dynamics}
                 disabled={busy}
-                onChange={(event) => setDynamics(Number(event.target.value))}
+                onChange={(event) => {
+                  gkHold.current = true;
+                  setDynamics(Number(event.target.value));
+                }}
               />
               <output>{dynamics}</output>
             </label>

@@ -5,7 +5,7 @@ import { SetupScreen, type SetupInstrument } from '../../experience/SetupScreen'
 import { ShowScreen } from '../../experience/ShowScreen';
 import { firstEmptyUserSlot, namedUserSlots, type UserSlotName } from '../../show/userCatalog';
 import type { createGr55Session } from './intentions/session';
-import { INSTRUMENT_PROFILES, PIEZO_BRAND_OPTIONS } from './instrumentProfiles';
+import { INSTRUMENT_PROFILES, PIEZO_BRAND_OPTIONS, calibrationOf } from './instrumentProfiles';
 import { setupRoute } from './routes';
 
 export function Gr55ShowWorkspace({
@@ -32,22 +32,34 @@ export function Gr55ShowWorkspace({
   const scanGen = useRef(0);
   const instruments = useMemo<SetupInstrument[]>(
     () =>
-      INSTRUMENT_PROFILES.map((profile) => ({
-        id: profile.id,
-        label: locale === 'pt-BR' ? profile.labelPt : profile.labelEn,
-        note: locale === 'pt-BR' ? profile.notesPt : profile.notesEn,
-        confirmPickup: Boolean(profile.confirmPiezoBrand),
-        bassMode: profile.bassMode,
-        pickups: PIEZO_BRAND_OPTIONS.map((item) => ({
-          id: item.id,
-          label: locale === 'pt-BR' ? item.labelPt : item.labelEn,
-        })),
-        calibrations: (profile.calibrations ?? []).map((item) => ({
-          id: item.id,
-          label: locale === 'pt-BR' ? item.labelPt : item.labelEn,
-          note: locale === 'pt-BR' ? item.notesPt : item.notesEn,
-        })),
-      })),
+      INSTRUMENT_PROFILES.map((profile) => {
+        const cal = calibrationOf(profile);
+        return {
+          id: profile.id,
+          label: locale === 'pt-BR' ? profile.labelPt : profile.labelEn,
+          note: locale === 'pt-BR' ? profile.notesPt : profile.notesEn,
+          confirmPickup: Boolean(profile.confirmPiezoBrand),
+          bassMode: profile.bassMode,
+          playFeel: cal?.playFeel ?? 3,
+          lowVelocityCut: cal?.lowVelocityCut ?? (profile.puType.startsWith('PIEZO') ? 4 : 2),
+          velocityDynamics: cal?.velocityDynamics ?? 5,
+          sensSeed: profile.sensSeed,
+          scaleMm: profile.scaleMm,
+          defaultCalibrationId: profile.defaultCalibrationId,
+          pickups: PIEZO_BRAND_OPTIONS.map((item) => ({
+            id: item.id,
+            label: locale === 'pt-BR' ? item.labelPt : item.labelEn,
+          })),
+          calibrations: (profile.calibrations ?? []).map((item) => ({
+            id: item.id,
+            label: locale === 'pt-BR' ? item.labelPt : item.labelEn,
+            note: locale === 'pt-BR' ? item.notesPt : item.notesEn,
+            playFeel: item.playFeel,
+            lowVelocityCut: item.lowVelocityCut,
+            velocityDynamics: item.velocityDynamics,
+          })),
+        };
+      }),
     [locale],
   );
 

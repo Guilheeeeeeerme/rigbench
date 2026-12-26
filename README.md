@@ -16,8 +16,6 @@ The UI is a dark Linear-inspired shell (Inter, indigo accent) — see
 | Device       | Status                                                           |
 | ------------ | ---------------------------------------------------------------- |
 | Roland GR-55 | Connect → Show / Setup (WIP); connect is a gesture |
-| Roland VG-99 | Coming soon                                                      |
-| BOSS GT-10   | Coming soon                                                      |
 
 Contributors and coding agents: start at [AGENTS.md](./AGENTS.md), then [docs/](./docs/) —
 app specs in `docs/current/`, design history in `docs/archive/`, and the GR-55 patch/manual

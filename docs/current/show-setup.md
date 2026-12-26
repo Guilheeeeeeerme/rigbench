@@ -41,7 +41,7 @@ One word shows the phase on Show: Confirmed, Checking, Applying, Saved, Uncertai
 The sounding patch is the title: patch name, USER slot label, and phase. A 🟠 working-copy chip marks the temporary buffer.
 
 - **Named sounds grid.** Buttons are USER slots that have a non-empty name in the catalog scan. Tap one to load that USER patch on the pedal; selection follows the readback. An empty catalog prompts **Open Setup** to prepare a named sound.
-- **Mix.** Guitar on/off and level (normal pickup in the mix). Effects on/off and a single effects fader when the patch has something in the effects mix; otherwise the fader is disabled with a hint. Sliders send on release, then verify once.
+- **Mix.** **Guitar** is the normal pickup: on/off and level. **Effects** are PCM 1, PCM 2, and modeling together—one on/off switch and one fader. Turning effects off mutes those three layers; guitar can keep sounding. The switch and the fader are independent. The fader scales PCM 1, PCM 2, and modeling by the same ratio relative to the last confirmed sounding-patch levels; a layer already at 0 stays 0. If every effects level is 0, the fader stays at 0 and there is nothing to scale—the fader is disabled with a hint. Sliders send on release, then verify once.
 - **Save.** Primary action writes the current USER slot with a verified PATCH WRITE + readback. A dot means the temporary patch differs from that slot. Copy warns that a verified save does not promise the sound survives power-off.
 
 No string meter. No per-PCM cards, EXP/CTL cards, or patch previous/next on this screen.
@@ -59,7 +59,7 @@ Choose instrument profile, optional PU TYPE when the profile requires it, calibr
 - **Catalog** — same named USER slots as Show; tap to load.
 - **New sound** — when a free USER slot exists, name it (up to 16 characters) and create it on the pedal.
 - **Recipes** — three reference recipes (`nylon-harmonica-exp`, `nylon-piano-strings-ctl`, `solo-without-guitar`). Refusal when EXP or CTL is already in use; nothing is written.
-- **Mix** and **Save** — same controls as Show for the current sounding patch.
+- **Mix** and **Save** — same guitar/effects mix rules and save as Show for the current sounding patch.
 
 Advanced patch editor is not on this path.
 

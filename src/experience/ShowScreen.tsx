@@ -34,6 +34,8 @@ export function ShowScreen(props: {
   onEffectsFader: (fader: number) => void;
   onSave: () => void;
   onOpenSetup: () => void;
+  catalogFailed: boolean;
+  onRetryScan: () => void;
 }): JSX.Element {
   const t = useT();
   const state = useSyncExternalStore(
@@ -83,7 +85,14 @@ export function ShowScreen(props: {
         </span>
       </header>
 
-      {props.catalog.length === 0 ? (
+      {props.catalogFailed ? (
+        <div className="show-empty show-scan-failed" role="alert">
+          <p>{t('show.scanFailed')}</p>
+          <button type="button" disabled={busy} onClick={props.onRetryScan}>
+            {t('show.retryScan')}
+          </button>
+        </div>
+      ) : props.catalog.length === 0 ? (
         <div className="show-empty">
           <p>{t('show.empty')}</p>
           <button type="button" disabled={busy} onClick={props.onOpenSetup}>

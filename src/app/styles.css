@@ -1000,6 +1000,23 @@ div.now-card {
   outline-offset: 2px;
 }
 
+.show-mix button[aria-checked='false'] {
+  background: var(--surface-overlay);
+  border-color: var(--border-default);
+  color: var(--text-secondary);
+}
+
+.show-mix button[aria-checked='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.show-mix button[aria-checked='true']:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
 .show-mix {
   display: grid;
   grid-template-columns: 1fr 1fr;

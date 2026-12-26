@@ -292,6 +292,8 @@ export const en = {
     effects: 'Effects',
     empty: 'No named USER sounds yet. Prepare one in Setup.',
     goSetup: 'Open Setup',
+    scanFailed: 'Could not read the named USER sounds from the pedal.',
+    retryScan: 'Try again',
     noEffectsMix: 'This sound has no effects mix to scale.',
     guitarOn: 'Guitar on',
     effectsOn: 'Effects on',

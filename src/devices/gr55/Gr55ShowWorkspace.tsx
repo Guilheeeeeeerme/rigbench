@@ -22,6 +22,7 @@ export function Gr55ShowWorkspace({
   const [catalog, setCatalog] = useState<UserSlotName[]>([]);
   const [scanning, setScanning] = useState(true);
   const [ready, setReady] = useState(false);
+  const [catalogFailed, setCatalogFailed] = useState(false);
   const scanGen = useRef(0);
 
   const refreshCatalog = useCallback(async () => {
@@ -32,10 +33,12 @@ export function Gr55ShowWorkspace({
       const entries = await session.scanUserCatalog();
       if (gen !== scanGen.current) return;
       setCatalog(namedUserSlots(entries));
+      setCatalogFailed(false);
       setReady(true);
     } catch (error) {
       if (gen !== scanGen.current) return;
       onError(error);
+      setCatalogFailed(true);
       setReady(true);
     } finally {
       if (gen === scanGen.current) {
@@ -90,6 +93,10 @@ export function Gr55ShowWorkspace({
         }}
         onOpenSetup={() => {
           void navigate(`/${setupRoute}`);
+        }}
+        catalogFailed={catalogFailed}
+        onRetryScan={() => {
+          void refreshCatalog();
         }}
       />
     </fieldset>

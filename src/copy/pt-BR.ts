@@ -292,6 +292,8 @@ export const ptBR: typeof en = {
     effects: 'Efeitos',
     empty: 'Ainda não há sons USER com nome. Prepare um em Preparar.',
     goSetup: 'Abrir Preparar',
+    scanFailed: 'Não foi possível ler os sons USER com nome no pedal.',
+    retryScan: 'Tentar de novo',
     noEffectsMix: 'Este som não tem mix de efeitos para ajustar.',
     guitarOn: 'Guitarra ligada',
     effectsOn: 'Efeitos ligados',

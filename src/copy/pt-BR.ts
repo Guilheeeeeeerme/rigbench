@@ -7,7 +7,7 @@ const changes = (count: number) =>
 export const ptBR: typeof en = {
   app: {
     name: 'Rigbench',
-    tagline: 'Edite seu equipamento de guitarra pelo navegador, via MIDI.',
+    tagline: 'Controle a GR-55 pelo tablet, via MIDI.',
     footer: 'Roda no seu navegador. Nada do que você edita sai deste computador.',
     notFound: 'Não há nada neste endereço.',
     backHome: 'Todos os dispositivos',
@@ -19,7 +19,7 @@ export const ptBR: typeof en = {
   gate: {
     noWebMidi: {
       title: 'Este navegador não conversa com dispositivos MIDI',
-      body: 'O Rigbench precisa de Web MIDI, que o Safari e todos os navegadores de iPhone e iPad não têm. Abra esta página no Chrome ou no Edge em um computador.',
+      body: 'O Rigbench precisa de Web MIDI. Use o Chrome em um tablet Android ou o Chrome ou o Edge em um computador. iPhone e iPad ainda não têm Web MIDI.',
     },
     insecure: {
       title: 'MIDI exige uma página segura',
@@ -41,7 +41,7 @@ export const ptBR: typeof en = {
   connection: {
     title: 'Conecte seu GR-55',
     intro:
-      'Ligue o GR-55 a este computador com um cabo USB, ligue o pedal e então permita o acesso MIDI.',
+      'Ligue o GR-55 a este tablet ou computador com USB, ligue o pedal e então permita o acesso MIDI.',
     allow: 'Permitir acesso MIDI',
     denied:
       'O navegador recusou o acesso MIDI. Permita dispositivos MIDI para este site nas configurações do navegador e tente de novo.',
@@ -288,8 +288,23 @@ export const ptBR: typeof en = {
   },
   show: {
     nav: 'Palco',
+    guitar: 'Guitarra',
+    effects: 'Efeitos',
+    empty: 'Ainda não há sons USER com nome. Prepare um em Preparar.',
+    goSetup: 'Abrir Preparar',
+    noEffectsMix: 'Este som não tem mix de efeitos para ajustar.',
+    guitarOn: 'Guitarra ligada',
+    effectsOn: 'Efeitos ligados',
   },
   setup: {
     nav: 'Preparar',
+    instrument: 'Instrumento',
+    sounds: 'Sons',
+    newSound: 'Novo som',
+    soundName: 'Nome do som',
+    noFreeSlot: 'Todos os slots USER já têm um nome.',
+    meterHint:
+      'Toque cada corda e observe o medidor da GR-55. Este app não tem medidor por corda.',
+    activate: 'Ativar',
   },
 };

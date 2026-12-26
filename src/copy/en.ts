@@ -3,7 +3,7 @@
 export const en = {
   app: {
     name: 'Rigbench',
-    tagline: 'Edit your guitar gear from the browser, over MIDI.',
+    tagline: 'Control the GR-55 from the tablet, over MIDI.',
     footer: 'Runs in your browser. Nothing you edit leaves this computer.',
     notFound: 'There is nothing at this address.',
     backHome: 'All devices',
@@ -15,7 +15,7 @@ export const en = {
   gate: {
     noWebMidi: {
       title: 'This browser cannot talk to MIDI devices',
-      body: 'Rigbench needs Web MIDI, which Safari and every browser on iPhone and iPad lack. Open this page in Chrome or Edge on a computer.',
+      body: 'Rigbench needs Web MIDI. Use Chrome on an Android tablet, or Chrome or Edge on a computer. iPhone and iPad still have no Web MIDI.',
     },
     insecure: {
       title: 'MIDI needs a secure page',
@@ -37,7 +37,7 @@ export const en = {
   connection: {
     title: 'Connect your GR-55',
     intro:
-      'Plug the GR-55 into this computer with a USB cable, switch it on, then allow MIDI access.',
+      'Plug the GR-55 into this tablet or computer with USB, switch it on, then allow MIDI access.',
     allow: 'Allow MIDI access',
     denied:
       'The browser refused MIDI access. Allow MIDI devices for this site in the browser settings and try again.',
@@ -288,8 +288,22 @@ export const en = {
   },
   show: {
     nav: 'Show',
+    guitar: 'Guitar',
+    effects: 'Effects',
+    empty: 'No named USER sounds yet. Prepare one in Setup.',
+    goSetup: 'Open Setup',
+    noEffectsMix: 'This sound has no effects mix to scale.',
+    guitarOn: 'Guitar on',
+    effectsOn: 'Effects on',
   },
   setup: {
     nav: 'Setup',
+    instrument: 'Instrument',
+    sounds: 'Sounds',
+    newSound: 'New sound',
+    soundName: 'Sound name',
+    noFreeSlot: 'Every USER slot already has a name.',
+    meterHint: 'Play each string and watch the GR-55 meter. This app has no string meter.',
+    activate: 'Activate',
   },
 };

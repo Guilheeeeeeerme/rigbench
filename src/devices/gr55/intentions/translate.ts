@@ -138,6 +138,21 @@ export function translate(
       }
       groups.add('gkBalance');
     }
+    if (intention.sensByString != null) {
+      const keys = [
+        'string1Sens',
+        'string2Sens',
+        'string3Sens',
+        'string4Sens',
+        'string5Sens',
+        'string6Sens',
+      ] as const;
+      if (intention.sensByString.length !== 6) return unsupported();
+      keys.forEach((key, index) => {
+        systemField(set[key] as never, intention.sensByString![index]);
+      });
+      groups.add('gkBalance');
+    }
     if (groups.size === 0) return unsupported();
     return done();
   }

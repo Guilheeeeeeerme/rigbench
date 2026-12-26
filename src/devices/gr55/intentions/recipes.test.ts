@@ -169,4 +169,17 @@ describe('GR-55 intention recipes', () => {
       timeout: 5000,
     });
   });
+
+  test('per-string SENS writes six GK values and reads them back', async () => {
+    const { editor, system, intentions } = await ready();
+    const result = await intentions.apply({
+      kind: 'calibration',
+      sensByString: [20, 21, 22, 23, 24, 25],
+    });
+    expect(result).toEqual({ ok: true });
+    const gk = intentions.getState().confirmed?.gk;
+    expect(gk?.sens).toEqual([20, 21, 22, 23, 24, 25]);
+    void editor;
+    void system;
+  });
 });

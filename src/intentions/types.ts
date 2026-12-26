@@ -41,6 +41,7 @@ export type MusicalIntention =
       lowVelocityCut?: number;
       velocityDynamics?: number;
       sens?: number;
+      sensByString?: readonly number[];
     }
   | { kind: 'mode'; mode: SoundMode }
   | { kind: 'layer'; slot: 1 | 2; layer: LayerId; level: number }

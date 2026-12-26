@@ -55,4 +55,39 @@ describe('show mix session', () => {
     expect(editor.read(patch.modelingTone.muteSwitch)).toEqual({ ok: true, value: true });
     expect(editor.read(patch.common.normalPuMute)).toEqual({ ok: true, value: false });
   });
+
+  test('a silent effects fader still reports a blocked queue', async () => {
+    const { device, intentions } = await ready();
+    const snapshot = intentions.getState().confirmed?.effectsSnapshot;
+    expect(snapshot).toEqual({ pcm1: 0, pcm2: 0, modeling: 0 });
+    device.dropRequests = 1;
+    const failed = await intentions.setGuitarLevel(80);
+    expect(failed.ok).toBe(false);
+    expect(intentions.getState().blocked).toBe(true);
+    const result = await intentions.setEffectsFader(50);
+    expect(result).toEqual({ ok: false, code: 'blocked' });
+  });
+
+  test('restore after a recipe refreshes the effects snapshot to the restored levels', async () => {
+    const { editor, intentions } = await ready();
+    const before = intentions.getState().confirmed?.effectsSnapshot;
+    expect(before).toEqual({ pcm1: 0, pcm2: 0, modeling: 0 });
+    const applied = await intentions.apply({ kind: 'recipe', id: 'nylon-piano-strings-ctl' });
+    expect(applied).toEqual({ ok: true });
+    const afterApply = intentions.getState().confirmed?.effectsSnapshot;
+    expect(afterApply?.pcm1).toBeGreaterThan(0);
+    expect(afterApply).not.toEqual(before);
+    const restored = await intentions.restore();
+    expect(restored).toEqual({ ok: true });
+    const afterRestore = intentions.getState().confirmed?.effectsSnapshot;
+    expect(afterRestore).toEqual(before);
+    const pcm1 = editor.read(patch.patchPCMTone1.partLevel);
+    const pcm2 = editor.read(patch.patchPCMTone2.partLevel);
+    const modeling = editor.read(patch.modelingTone.level);
+    expect(afterRestore).toEqual({
+      pcm1: pcm1.ok && typeof pcm1.value === 'number' ? pcm1.value : -1,
+      pcm2: pcm2.ok && typeof pcm2.value === 'number' ? pcm2.value : -1,
+      modeling: modeling.ok && typeof modeling.value === 'number' ? modeling.value : -1,
+    });
+  });
 });

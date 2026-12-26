@@ -81,6 +81,7 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
     if (phase !== 'idle' && phase !== 'applied' && phase !== 'saved') return;
     const nextSlot =
       editor.patchSource?.kind === 'slot' ? editor.patchSource.userPatchNumber : null;
+    refreshEffectsSnapshot();
     view = capture(
       editor,
       system,
@@ -218,7 +219,7 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
       const result = await applyChanges(changes);
       if (result.ok) {
         restorePoint = null;
-        publish();
+        await reloadView(true);
       }
       return result;
     },
@@ -266,6 +267,7 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
       ]);
     },
     async setEffectsFader(fader) {
+      if (queue.snapshot().blocked) return { ok: false, code: 'blocked' };
       if (snapshotIsSilent(effectsSnapshot)) return { ok: true };
       const scaled = scaleEffectsMix(effectsSnapshot, fader);
       return applyChanges([

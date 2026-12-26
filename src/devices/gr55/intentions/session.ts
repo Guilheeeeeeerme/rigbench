@@ -81,7 +81,7 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
     if (phase !== 'idle' && phase !== 'applied' && phase !== 'saved') return;
     const nextSlot =
       editor.patchSource?.kind === 'slot' ? editor.patchSource.userPatchNumber : null;
-    refreshEffectsSnapshot();
+    if (nextSlot !== view.userSlot) refreshEffectsSnapshot();
     view = capture(
       editor,
       system,
@@ -137,11 +137,12 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
   async function applyChanges(
     changes: FieldChange[],
     kind: 'apply' | 'save' = 'apply',
+    refreshSnapshot = false,
   ): Promise<OperationResult> {
     if (queue.snapshot().blocked) return { ok: false, code: 'blocked' };
     try {
       await queue.run(kind, kind, async () => {
-        await commit(changes);
+        await commit(changes, refreshSnapshot);
       });
       return { ok: true };
     } catch (error) {
@@ -216,11 +217,8 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
     async restore(): Promise<OperationResult> {
       if (!restorePoint) return { ok: false, code: 'failed' };
       const changes = restorePoint;
-      const result = await applyChanges(changes);
-      if (result.ok) {
-        restorePoint = null;
-        await reloadView(true);
-      }
+      const result = await applyChanges(changes, 'apply', true);
+      if (result.ok) restorePoint = null;
       return result;
     },
     reread,

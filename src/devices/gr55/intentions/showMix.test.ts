@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { MidiSession } from '../../../midi/session';
 import { RolandGR55SysExConfig } from '../../../protocol/RolandDevices';
+import { makeDataSetMessage } from '../../../protocol/RolandSysExProtocol';
 import { FakeGr55 } from '../fakeDevice';
 import { Gr55Editor } from '../editor';
 import { TEMPORARY_PATCH } from '../patchLayout';
@@ -44,6 +45,26 @@ describe('show mix session', () => {
     const pcm2 = editor.read(patch.patchPCMTone2.partLevel);
     expect(pcm1.ok && pcm1.value).toBe(Math.round((before!.effectsSnapshot.pcm1 * 50) / 100));
     expect(pcm2.ok && pcm2.value).toBe(Math.round((before!.effectsSnapshot.pcm2 * 50) / 100));
+    expect(intentions.getState().confirmed?.effectsSnapshot).toEqual(before?.effectsSnapshot);
+  });
+
+  test('a same-slot recapture after the effects fader keeps the pre-fader snapshot', async () => {
+    const { device, editor, intentions } = await ready();
+    await intentions.apply({ kind: 'recipe', id: 'nylon-piano-strings-ctl' });
+    const before = intentions.getState().confirmed?.effectsSnapshot;
+    expect(before?.pcm1).toBeGreaterThan(0);
+    const result = await intentions.setEffectsFader(50);
+    expect(result).toEqual({ ok: true });
+    const scaled = editor.read(patch.patchPCMTone1.partLevel);
+    expect(scaled.ok && scaled.value).toBe(Math.round((before!.pcm1 * 50) / 100));
+    device.emit(
+      makeDataSetMessage(RolandGR55SysExConfig, 0x10, patch.patchPCMTone1.partLevel.address, [
+        scaled.ok && typeof scaled.value === 'number' ? scaled.value : 0,
+      ]),
+    );
+    const after = intentions.getState().confirmed;
+    expect(after?.effectsSnapshot).toEqual(before);
+    expect(after?.effectsFader).toBeLessThan(100);
   });
 
   test('effects off mutes PCM and modeling and leaves the normal pickup sounding', async () => {

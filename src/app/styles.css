@@ -83,6 +83,7 @@ button,
 select,
 input[type='text'],
 input[type='search'],
+input[type='number'],
 textarea {
   font: inherit;
   color: var(--text-primary);
@@ -910,7 +911,8 @@ div.now-card {
 
 .app-main:has(.show-room),
 .app-main:has(.show-room-host),
-.app-main:has(.show-scanning) {
+.app-main:has(.show-scanning),
+.app-main:has(.setup-room) {
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1052,5 +1054,92 @@ div.now-card {
 @media (max-width: 52rem) {
   .show-mix {
     grid-template-columns: 1fr;
+  }
+}
+
+.setup-room {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.setup-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+.setup-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.setup-block h2 {
+  margin: 0;
+}
+
+.setup-block label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.setup-block select,
+.setup-block input[type='text'],
+.setup-block input[type='number'],
+.setup-block button,
+.setup-recipes button,
+.setup-catalog button,
+.setup-name button,
+.setup-confirm button {
+  min-height: 48px;
+}
+
+.setup-sens {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.setup-catalog,
+.setup-recipes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-2);
+}
+
+.setup-catalog button.is-selected,
+.setup-recipes button.is-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.setup-actions,
+.setup-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.setup-confirm ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 52rem) {
+  .setup-sens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -307,5 +307,6 @@ export const en = {
     noFreeSlot: 'Every USER slot already has a name.',
     meterHint: 'Play each string and watch the GR-55 meter. This app has no string meter.',
     activate: 'Activate',
+    bassWarn: 'Switching GUITAR/BASS changes the whole pedal.',
   },
 };

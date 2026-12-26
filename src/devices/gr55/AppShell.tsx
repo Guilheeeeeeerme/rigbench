@@ -1,12 +1,11 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useT } from '../../copy';
 import { useAppDispatch } from '../../app/store/hooks';
 import type { Gr55Editor } from './editor';
 import { disconnectPedal } from './connectionThunks';
 import { LocaleSwitch } from '../../shell/LocaleSwitch';
 import { Gr55ShowWorkspace } from './Gr55ShowWorkspace';
-import { Gr55Workspace } from './Gr55Workspace';
 import { createGr55Session } from './intentions/session';
 import { setupRoute, showRoute } from './routes';
 import { useSystem } from './SystemParts';
@@ -22,14 +21,12 @@ export function AppShell({ editor }: { editor: Gr55Editor }) {
   const t = useT();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const location = useLocation();
   const system = useSystem();
   const session = useMemo(() => createGr55Session(editor, system), [editor, system]);
   const view = useSyncExternalStore(session.subscribe, session.getState, session.getState);
   const [error, setError] = useState<unknown>();
   const [scanBusy, setScanBusy] = useState(false);
   const [catalogNonce, setCatalogNonce] = useState(0);
-  const onShow = location.pathname === `/${showRoute}`;
   const syncBusy = view.phase === 'verifying' || view.phase === 'reading' || scanBusy;
 
   const onSync = () => {
@@ -78,16 +75,12 @@ export function AppShell({ editor }: { editor: Gr55Editor }) {
 
       <div className="app-shell-body">
         <section className="app-main" aria-label={t('gr55.mvp.title')}>
-          {onShow ? (
-            <Gr55ShowWorkspace
-              session={session}
-              catalogNonce={catalogNonce}
-              onError={setError}
-              onScanBusy={setScanBusy}
-            />
-          ) : (
-            <Gr55Workspace editor={editor} session={session} onError={setError} />
-          )}
+          <Gr55ShowWorkspace
+            session={session}
+            catalogNonce={catalogNonce}
+            onError={setError}
+            onScanBusy={setScanBusy}
+          />
         </section>
       </div>
     </div>

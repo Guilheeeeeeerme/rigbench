@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useT } from '../../copy';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocale, useT } from '../../copy';
+import { SetupScreen, type SetupInstrument } from '../../experience/SetupScreen';
 import { ShowScreen } from '../../experience/ShowScreen';
-import { namedUserSlots, type UserSlotName } from '../../show/userCatalog';
+import { firstEmptyUserSlot, namedUserSlots, type UserSlotName } from '../../show/userCatalog';
 import type { createGr55Session } from './intentions/session';
+import { INSTRUMENT_PROFILES, PIEZO_BRAND_OPTIONS } from './instrumentProfiles';
 import { setupRoute } from './routes';
 
 export function Gr55ShowWorkspace({
@@ -18,12 +20,36 @@ export function Gr55ShowWorkspace({
   onScanBusy?: (busy: boolean) => void;
 }) {
   const t = useT();
+  const locale = useLocale();
   const navigate = useNavigate();
+  const location = useLocation();
+  const onSetup = location.pathname === `/${setupRoute}`;
+  const [fullCatalog, setFullCatalog] = useState<UserSlotName[]>([]);
   const [catalog, setCatalog] = useState<UserSlotName[]>([]);
   const [scanning, setScanning] = useState(true);
   const [ready, setReady] = useState(false);
   const [catalogFailed, setCatalogFailed] = useState(false);
   const scanGen = useRef(0);
+  const instruments = useMemo<SetupInstrument[]>(
+    () =>
+      INSTRUMENT_PROFILES.map((profile) => ({
+        id: profile.id,
+        label: locale === 'pt-BR' ? profile.labelPt : profile.labelEn,
+        note: locale === 'pt-BR' ? profile.notesPt : profile.notesEn,
+        confirmPickup: Boolean(profile.confirmPiezoBrand),
+        bassMode: profile.bassMode,
+        pickups: PIEZO_BRAND_OPTIONS.map((item) => ({
+          id: item.id,
+          label: locale === 'pt-BR' ? item.labelPt : item.labelEn,
+        })),
+        calibrations: (profile.calibrations ?? []).map((item) => ({
+          id: item.id,
+          label: locale === 'pt-BR' ? item.labelPt : item.labelEn,
+          note: locale === 'pt-BR' ? item.notesPt : item.notesEn,
+        })),
+      })),
+    [locale],
+  );
 
   const refreshCatalog = useCallback(async () => {
     const gen = ++scanGen.current;
@@ -32,6 +58,7 @@ export function Gr55ShowWorkspace({
     try {
       const entries = await session.scanUserCatalog();
       if (gen !== scanGen.current) return;
+      setFullCatalog(entries);
       setCatalog(namedUserSlots(entries));
       setCatalogFailed(false);
       setReady(true);
@@ -64,41 +91,70 @@ export function Gr55ShowWorkspace({
     );
   }
 
+  const mix = {
+    onGuitarOn: (on: boolean) => {
+      void session.setGuitarOn(on);
+    },
+    onEffectsOn: (on: boolean) => {
+      void session.setEffectsOn(on);
+    },
+    onGuitarLevel: (level: number) => {
+      void session.setGuitarLevel(level);
+    },
+    onEffectsFader: (fader: number) => {
+      void session.setEffectsFader(fader);
+    },
+    onSave: () => {
+      const slot = session.getState().confirmed?.userSlot;
+      if (slot == null) return;
+      void session.save(slot).then((result) => {
+        if (result.ok) void refreshCatalog();
+      });
+    },
+  };
+
   return (
     <fieldset className="show-room-host" disabled={scanning}>
-      <ShowScreen
-        session={session}
-        catalog={catalog}
-        onSelectSlot={(slot) => {
-          void session.selectSlot(slot);
-        }}
-        onGuitarOn={(on) => {
-          void session.setGuitarOn(on);
-        }}
-        onEffectsOn={(on) => {
-          void session.setEffectsOn(on);
-        }}
-        onGuitarLevel={(level) => {
-          void session.setGuitarLevel(level);
-        }}
-        onEffectsFader={(fader) => {
-          void session.setEffectsFader(fader);
-        }}
-        onSave={() => {
-          const slot = session.getState().confirmed?.userSlot;
-          if (slot == null) return;
-          void session.save(slot).then((result) => {
-            if (result.ok) void refreshCatalog();
-          });
-        }}
-        onOpenSetup={() => {
-          void navigate(`/${setupRoute}`);
-        }}
-        catalogFailed={catalogFailed}
-        onRetryScan={() => {
-          void refreshCatalog();
-        }}
-      />
+      {onSetup ? (
+        <SetupScreen
+          session={session}
+          instruments={instruments}
+          catalog={catalog}
+          firstEmptyUserSlot={firstEmptyUserSlot(fullCatalog)}
+          catalogFailed={catalogFailed}
+          onRetryScan={() => {
+            void refreshCatalog();
+          }}
+          onSelectSlot={(slot) => {
+            void session.selectSlot(slot);
+          }}
+          onNewSound={(slot, name) => {
+            void session.selectSlot(slot).then((selected) => {
+              if (!selected.ok) return;
+              void session.writePatchName(name).then((named) => {
+                if (named.ok) void refreshCatalog();
+              });
+            });
+          }}
+          {...mix}
+        />
+      ) : (
+        <ShowScreen
+          session={session}
+          catalog={catalog}
+          onSelectSlot={(slot) => {
+            void session.selectSlot(slot);
+          }}
+          onOpenSetup={() => {
+            void navigate(`/${setupRoute}`);
+          }}
+          catalogFailed={catalogFailed}
+          onRetryScan={() => {
+            void refreshCatalog();
+          }}
+          {...mix}
+        />
+      )}
     </fieldset>
   );
 }

@@ -308,5 +308,6 @@ export const ptBR: typeof en = {
     meterHint:
       'Toque cada corda e observe o medidor da GR-55. Este app não tem medidor por corda.',
     activate: 'Ativar',
+    bassWarn: 'Trocar GUITAR/BASS altera o pedal inteiro.',
   },
 };

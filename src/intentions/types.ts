@@ -74,7 +74,13 @@ export interface ConfirmedView {
   tempDiffersFromUser: boolean | null;
   normalOn: boolean;
   modelingOn: boolean;
-  layers: Array<{ slot: 1 | 2; on: boolean; toneName: string; level: number }>;
+  normalLevel: number;
+  normalMuted: boolean;
+  modelingLevel: number;
+  modelingMuted: boolean;
+  effectsSnapshot: { pcm1: number; pcm2: number; modeling: number };
+  effectsFader: number;
+  layers: Array<{ slot: 1 | 2; on: boolean; muted: boolean; toneName: string; level: number }>;
   expression: PedalRole;
   ctl: PedalRole;
   /** Set only when the sounding patch matches one recipe without leftover pedal roles. */

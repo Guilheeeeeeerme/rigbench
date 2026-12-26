@@ -87,8 +87,8 @@ export function createTestSession(): IntentionSession {
           modelingOn: false,
           expression: 'layer-1',
           layers: [
-            { slot: 1, on: true, toneName: 'Harmonica', level: 100 },
-            { slot: 2, on: false, toneName: '', level: 0 },
+            { slot: 1, on: true, muted: false, toneName: 'Harmonica', level: 100 },
+            { slot: 2, on: false, muted: false, toneName: '', level: 0 },
           ],
           recipeId: confirmed.ctl === 'off' ? 'nylon-harmonica-exp' : null,
         };
@@ -99,8 +99,8 @@ export function createTestSession(): IntentionSession {
           modelingOn: false,
           ctl: 'toggle-2',
           layers: [
-            { slot: 1, on: true, toneName: 'Piano', level: 80 },
-            { slot: 2, on: true, toneName: 'Strings', level: 70 },
+            { slot: 1, on: true, muted: false, toneName: 'Piano', level: 80 },
+            { slot: 2, on: true, muted: false, toneName: 'Strings', level: 70 },
           ],
           recipeId: confirmed.expression === 'off' ? 'nylon-piano-strings-ctl' : null,
         };
@@ -110,8 +110,8 @@ export function createTestSession(): IntentionSession {
           normalOn: false,
           modelingOn: false,
           layers: [
-            { slot: 1, on: true, toneName: 'Sax', level: 100 },
-            { slot: 2, on: false, toneName: '', level: 0 },
+            { slot: 1, on: true, muted: false, toneName: 'Sax', level: 100 },
+            { slot: 2, on: false, muted: false, toneName: '', level: 0 },
           ],
           recipeId:
             confirmed.expression === 'off' && confirmed.ctl === 'off'
@@ -176,9 +176,15 @@ function empty(): ConfirmedView {
     tempDiffersFromUser: null,
     normalOn: true,
     modelingOn: false,
+    normalLevel: 100,
+    normalMuted: false,
+    modelingLevel: 0,
+    modelingMuted: false,
+    effectsSnapshot: { pcm1: 0, pcm2: 0, modeling: 0 },
+    effectsFader: 0,
     layers: [
-      { slot: 1, on: false, toneName: '', level: 0 },
-      { slot: 2, on: false, toneName: '', level: 0 },
+      { slot: 1, on: false, muted: false, toneName: '', level: 0 },
+      { slot: 2, on: false, muted: false, toneName: '', level: 0 },
     ],
     expression: 'off',
     ctl: 'off',

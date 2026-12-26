@@ -1,0 +1,58 @@
+import { describe, expect, test } from 'vitest';
+import { MidiSession } from '../../../midi/session';
+import { RolandGR55SysExConfig } from '../../../protocol/RolandDevices';
+import { FakeGr55 } from '../fakeDevice';
+import { Gr55Editor } from '../editor';
+import { TEMPORARY_PATCH } from '../patchLayout';
+import { Gr55System } from '../systemState';
+import { createGr55Session } from './session';
+
+const patch = TEMPORARY_PATCH;
+
+async function ready() {
+  const device = new FakeGr55();
+  device.nameUserPatch(0, 'Verse Pad');
+  const session = new MidiSession(device, device, RolandGR55SysExConfig, 0x10, {
+    gapMs: 0,
+    timeoutMs: 400,
+  });
+  const editor = new Gr55Editor(session, undefined, { patchChangeSettleMs: 20 });
+  const system = new Gr55System(session);
+  await editor.readPatch();
+  await system.load();
+  await editor.readPatchLocation();
+  return { device, editor, intentions: createGr55Session(editor, system) };
+}
+
+describe('show mix session', () => {
+  test('catalog scan keeps empty names so Setup can find a free slot', async () => {
+    const { intentions } = await ready();
+    const catalog = await intentions.scanUserCatalog();
+    expect(catalog).toHaveLength(297);
+    expect(catalog[0]).toEqual({ slot: 0, name: 'Verse Pad' });
+    expect(catalog.some((entry) => entry.name.trim().length === 0)).toBe(true);
+  }, 20_000);
+
+  test('effects fader scales PCM levels from the snapshot and leaves a zero layer at zero', async () => {
+    const { editor, intentions } = await ready();
+    await intentions.apply({ kind: 'recipe', id: 'nylon-piano-strings-ctl' });
+    const before = intentions.getState().confirmed;
+    expect(before?.effectsSnapshot.pcm1).toBeGreaterThan(0);
+    const result = await intentions.setEffectsFader(50);
+    expect(result).toEqual({ ok: true });
+    const pcm1 = editor.read(patch.patchPCMTone1.partLevel);
+    const pcm2 = editor.read(patch.patchPCMTone2.partLevel);
+    expect(pcm1.ok && pcm1.value).toBe(Math.round((before!.effectsSnapshot.pcm1 * 50) / 100));
+    expect(pcm2.ok && pcm2.value).toBe(Math.round((before!.effectsSnapshot.pcm2 * 50) / 100));
+  });
+
+  test('effects off mutes PCM and modeling and leaves the normal pickup sounding', async () => {
+    const { editor, intentions } = await ready();
+    await intentions.apply({ kind: 'recipe', id: 'nylon-harmonica-exp' });
+    const result = await intentions.setEffectsOn(false);
+    expect(result).toEqual({ ok: true });
+    expect(editor.read(patch.patchPCMTone1.muteSwitch)).toEqual({ ok: true, value: true });
+    expect(editor.read(patch.modelingTone.muteSwitch)).toEqual({ ok: true, value: true });
+    expect(editor.read(patch.common.normalPuMute)).toEqual({ ok: true, value: false });
+  });
+});

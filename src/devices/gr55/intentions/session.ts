@@ -20,20 +20,36 @@ import { holdRemoteMirror, isPedalAuthority } from '../sessionAuthority';
 import type { Gr55Editor } from '../editor';
 import { formatUserSlot } from '../slots';
 import { SYSTEM_ADDRESS, SYSTEM_SPAN, SYSTEM, gkSet } from '../systemMap';
-import { TEMPORARY_PATCH } from '../patchLayout';
+import { TEMPORARY_PATCH, USER_PATCH_COUNT } from '../patchLayout';
 import type { Gr55System } from '../systemState';
+import {
+  effectsFaderFromLevels,
+  scaleEffectsMix,
+  snapshotIsSilent,
+  type EffectsMix,
+} from '../../../show/mix';
+import type { UserSlotName } from '../../../show/userCatalog';
 import { readCtl, readExpression, translate, type FieldChange } from './translate';
 
 const patch = TEMPORARY_PATCH;
+const MUTE = true;
+const SOUND = false;
 
 export interface Gr55IntentionSession extends IntentionSession {
   writeField(field: FieldReference<FieldType<unknown>>, value: unknown): Promise<OperationResult>;
+  scanUserCatalog(): Promise<UserSlotName[]>;
+  setGuitarOn(on: boolean): Promise<OperationResult>;
+  setEffectsOn(on: boolean): Promise<OperationResult>;
+  setGuitarLevel(level: number): Promise<OperationResult>;
+  setEffectsFader(fader: number): Promise<OperationResult>;
+  writePatchName(name: string): Promise<OperationResult>;
 }
 
 export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55IntentionSession {
   const queue = new OperationQueue();
   const listeners = new Set<() => void>();
-  let view = capture(editor, system, null);
+  let effectsSnapshot = readEffectsMix(editor);
+  let view = capture(editor, system, null, effectsSnapshot);
   let restorePoint: FieldChange[] | null = null;
   let cached: SessionView = {
     phase: 'idle',
@@ -65,18 +81,28 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
     if (phase !== 'idle' && phase !== 'applied' && phase !== 'saved') return;
     const nextSlot =
       editor.patchSource?.kind === 'slot' ? editor.patchSource.userPatchNumber : null;
-    view = capture(editor, system, nextSlot === view.userSlot ? view.tempDiffersFromUser : null);
+    view = capture(
+      editor,
+      system,
+      nextSlot === view.userSlot ? view.tempDiffersFromUser : null,
+      effectsSnapshot,
+    );
     publish();
   });
   publish();
 
-  async function reloadView(): Promise<void> {
+  function refreshEffectsSnapshot(): void {
+    effectsSnapshot = readEffectsMix(editor);
+  }
+
+  async function reloadView(refreshSnapshot = false): Promise<void> {
+    if (refreshSnapshot) refreshEffectsSnapshot();
     const delta = await editor.differsFromCurrentUserSlot();
-    view = capture(editor, system, delta);
+    view = capture(editor, system, delta, effectsSnapshot);
     publish();
   }
 
-  async function commit(changes: FieldChange[]): Promise<void> {
+  async function commit(changes: FieldChange[], refreshSnapshot = false): Promise<void> {
     const prior: FieldChange[] = [];
     for (const change of changes) {
       prior.push(readChange(editor, system, change));
@@ -94,7 +120,7 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
     } finally {
       holdRemoteMirror(false);
     }
-    await reloadView();
+    await reloadView(refreshSnapshot);
   }
 
   async function reread(): Promise<void> {
@@ -103,7 +129,7 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
       await editor.readSystem();
       await editor.readPatch();
       await editor.readPatchLocation();
-      await reloadView();
+      await reloadView(true);
     });
   }
 
@@ -143,7 +169,7 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
         await queue.run('apply', intention.kind, async () => {
           const again = translate(editor, system, intention);
           if (!again.ok) throw new MismatchError();
-          await commit(again.changes);
+          await commit(again.changes, true);
         });
         return { ok: true };
       } catch (error) {
@@ -160,7 +186,7 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
           } finally {
             holdRemoteMirror(false);
           }
-          await reloadView();
+          await reloadView(true);
         });
         return { ok: true };
       } catch (error) {
@@ -179,7 +205,7 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
           } finally {
             holdRemoteMirror(false);
           }
-          await reloadView();
+          await reloadView(true);
         });
         return { ok: true };
       } catch (error) {
@@ -212,6 +238,51 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
           : 'patch';
       return applyChanges([{ area, field, value }]);
     },
+    async scanUserCatalog() {
+      const entries: UserSlotName[] = [];
+      for (let slot = 0; slot < USER_PATCH_COUNT; slot++) {
+        const probe = await editor.readUserPatchProbe(slot);
+        entries.push({ slot, name: editor.nameOfPatch(probe) });
+      }
+      return entries;
+    },
+    setGuitarOn(on) {
+      return applyChanges([
+        { area: 'patch', field: patch.common.normalPuMute as never, value: on ? SOUND : MUTE },
+      ]);
+    },
+    setEffectsOn(on) {
+      const mute = on ? SOUND : MUTE;
+      return applyChanges([
+        { area: 'patch', field: patch.patchPCMTone1.muteSwitch as never, value: mute },
+        { area: 'patch', field: patch.patchPCMTone2.muteSwitch as never, value: mute },
+        { area: 'patch', field: patch.modelingTone.muteSwitch as never, value: mute },
+      ]);
+    },
+    setGuitarLevel(level) {
+      const clamped = Math.max(0, Math.min(100, Math.round(level)));
+      return applyChanges([
+        { area: 'patch', field: patch.common.normalPuLevel as never, value: clamped },
+      ]);
+    },
+    async setEffectsFader(fader) {
+      if (snapshotIsSilent(effectsSnapshot)) return { ok: true };
+      const scaled = scaleEffectsMix(effectsSnapshot, fader);
+      return applyChanges([
+        { area: 'patch', field: patch.patchPCMTone1.partLevel as never, value: scaled.pcm1 },
+        { area: 'patch', field: patch.patchPCMTone2.partLevel as never, value: scaled.pcm2 },
+        { area: 'patch', field: patch.modelingTone.level as never, value: scaled.modeling },
+      ]);
+    },
+    writePatchName(name) {
+      return applyChanges([
+        {
+          area: 'patch',
+          field: patch.common.patchName as never,
+          value: name.slice(0, 16),
+        },
+      ]);
+    },
   };
 }
 
@@ -236,10 +307,23 @@ function readChange(editor: Gr55Editor, system: Gr55System, change: FieldChange)
   };
 }
 
+function numericLevel(read: { ok: true; value: unknown } | { ok: false }): number {
+  return read.ok && typeof read.value === 'number' ? read.value : 0;
+}
+
+function readEffectsMix(editor: Gr55Editor): EffectsMix {
+  return {
+    pcm1: numericLevel(editor.read(patch.patchPCMTone1.partLevel)),
+    pcm2: numericLevel(editor.read(patch.patchPCMTone2.partLevel)),
+    modeling: numericLevel(editor.read(patch.modelingTone.level)),
+  };
+}
+
 function capture(
   editor: Gr55Editor,
   system: Gr55System,
   tempDiffersFromUser: boolean | null,
+  effectsSnapshot: EffectsMix,
 ): ConfirmedView {
   const slot = editor.patchSource?.kind === 'slot' ? editor.patchSource.userPatchNumber : null;
   const layers = [1, 2].map((slotNumber) => {
@@ -247,18 +331,23 @@ function capture(
     const tone = editor.read(pcm.toneSelect);
     const level = editor.read(pcm.partLevel);
     const mute = editor.read(pcm.muteSwitch);
-    const levelValue = level.ok && typeof level.value === 'number' ? level.value : 0;
+    const levelValue = numericLevel(level);
+    const muted = mute.ok && mute.value === true;
     const sounding = mute.ok && mute.value === false && levelValue > 0;
     return {
       slot: slotNumber as 1 | 2,
       on: sounding,
+      muted,
       toneName: tone.ok ? String(tone.value).trim() : '',
       level: levelValue,
     };
   });
   const normalMute = editor.read(patch.common.normalPuMute);
-  const normalLevel = editor.read(patch.common.normalPuLevel);
+  const normalLevelRead = editor.read(patch.common.normalPuLevel);
   const modelingMute = editor.read(patch.modelingTone.muteSwitch);
+  const modelingLevel = numericLevel(editor.read(patch.modelingTone.level));
+  const normalLevel = numericLevel(normalLevelRead);
+  const currentMix = readEffectsMix(editor);
   const expression = readExpression(editor);
   const ctl = readCtl(editor);
   const confirmed: ConfirmedView = {
@@ -266,13 +355,14 @@ function capture(
     userSlot: slot,
     slotLabel: slot == null ? null : formatUserSlot(slot, editor.gkMode),
     tempDiffersFromUser,
-    normalOn:
-      normalMute.ok &&
-      normalMute.value === false &&
-      normalLevel.ok &&
-      typeof normalLevel.value === 'number' &&
-      normalLevel.value > 0,
+    normalOn: normalMute.ok && normalMute.value === false && normalLevel > 0,
     modelingOn: !modelingMute.ok || modelingMute.value === false,
+    normalLevel,
+    normalMuted: normalMute.ok && normalMute.value === true,
+    modelingLevel,
+    modelingMuted: modelingMute.ok && modelingMute.value === true,
+    effectsSnapshot: { ...effectsSnapshot },
+    effectsFader: effectsFaderFromLevels(effectsSnapshot, currentMix),
     layers,
     expression,
     ctl,

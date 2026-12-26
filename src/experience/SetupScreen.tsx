@@ -65,6 +65,17 @@ function gkDefaults(instrument: SetupInstrument, calibrationId: string) {
   };
 }
 
+function mergePreviews(first: PreviewResult, second: PreviewResult): PreviewResult {
+  if (!first.ok) return first;
+  if (!second.ok) return second;
+  const groups = [...first.groups];
+  for (const group of second.groups) {
+    if (!groups.includes(group)) groups.push(group);
+  }
+  const scope = first.scope === second.scope ? first.scope : 'both';
+  return { ok: true, groups, scope };
+}
+
 function recipeLabel(t: Translate, id: RecipeId): string {
   if (id === 'nylon-harmonica-exp') return t('intention.recipeHarmonica');
   if (id === 'nylon-piano-strings-ctl') return t('intention.recipeStrings');
@@ -118,7 +129,7 @@ export function SetupScreen(props: {
   catalogFailed: boolean;
   onRetryScan: () => void;
   onSelectSlot: (slot: number) => void;
-  onNewSound: (slot: number, name: string) => void;
+  onNewSound: (slot: number, name: string) => Promise<OperationResult>;
   onGuitarOn: (on: boolean) => void;
   onEffectsOn: (on: boolean) => void;
   onGuitarLevel: (level: number) => void;
@@ -159,7 +170,10 @@ export function SetupScreen(props: {
     [0, 1, 2, 3, 4, 5].map((index) => confirmed?.gk?.sens[index] ?? 28),
   );
   const [preview, setPreview] = useState<Extract<PreviewResult, { ok: true }> | null>(null);
-  const [pendingInstrument, setPendingInstrument] = useState<MusicalIntention | null>(null);
+  const [pendingActivate, setPendingActivate] = useState<{
+    instrument: MusicalIntention;
+    calibration: MusicalIntention;
+  } | null>(null);
   const [notice, setNotice] = useState<string>();
   const [naming, setNaming] = useState(false);
   const [soundName, setSoundName] = useState('');
@@ -217,53 +231,55 @@ export function SetupScreen(props: {
   const startActivate = () => {
     if (!instrument) return;
     const scaleMm = scale.trim() === '' ? undefined : Number(scale);
-    const intention: MusicalIntention = {
+    const instrumentIntention: MusicalIntention = {
       kind: 'instrument',
       profileId: instrument.id,
       calibrationId: calibrationId || undefined,
       puType: pickup || undefined,
       scaleMm: scaleMm != null && Number.isFinite(scaleMm) ? scaleMm : undefined,
     };
-    const plan = props.session.preview(intention);
+    const calibrationIntention: MusicalIntention = {
+      kind: 'calibration',
+      playFeel: feel,
+      lowVelocityCut: cut,
+      velocityDynamics: dynamics,
+      sensByString: sens,
+    };
+    const plan = mergePreviews(
+      props.session.preview(instrumentIntention),
+      props.session.preview(calibrationIntention),
+    );
     if (!plan.ok) {
       report(plan);
       return;
     }
     gkHold.current = true;
-    setPendingInstrument(intention);
+    setPendingActivate({ instrument: instrumentIntention, calibration: calibrationIntention });
     setPreview(plan);
     setNotice(undefined);
   };
 
   const confirmActivate = () => {
-    if (!pendingInstrument || pendingInstrument.kind !== 'instrument') return;
-    const intention = pendingInstrument;
-    const playFeel = feel;
-    const lowVelocityCut = cut;
-    const velocityDynamics = dynamics;
-    const sensByString = sens;
-    void props.session.apply(intention).then((result) => {
-      report(result);
-      if (!result.ok) return;
-      void props.session
-        .apply({
-          kind: 'calibration',
-          playFeel,
-          lowVelocityCut,
-          velocityDynamics,
-          sensByString,
-        })
-        .then((calibration) => {
-          report(calibration);
-          if (calibration.ok) {
-            gkHold.current = false;
-            const gk = props.session.getState().confirmed?.gk;
-            if (gk) seedGkFromConfirmed(gk);
-            setPreview(null);
-            setPendingInstrument(null);
-          }
-        });
-    });
+    if (!pendingActivate) return;
+    void props.session
+      .applyMany([pendingActivate.instrument, pendingActivate.calibration])
+      .then((result) => {
+        report(result);
+        if (!result.ok) return;
+        gkHold.current = false;
+        const gk = props.session.getState().confirmed?.gk;
+        if (gk) seedGkFromConfirmed(gk);
+        setPreview(null);
+        setPendingActivate(null);
+      });
+  };
+
+  const cancelActivate = () => {
+    setPreview(null);
+    setPendingActivate(null);
+    gkHold.current = false;
+    const gk = props.session.getState().confirmed?.gk;
+    if (gk) seedGkFromConfirmed(gk);
   };
 
   const applyRecipe = (id: RecipeId) => {
@@ -280,9 +296,12 @@ export function SetupScreen(props: {
     const slot = props.firstEmptyUserSlot;
     const name = soundName.trim();
     if (slot == null || name.length === 0) return;
-    props.onNewSound(slot, name);
-    setNaming(false);
-    setSoundName('');
+    void props.onNewSound(slot, name).then((result) => {
+      report(result);
+      if (!result.ok) return;
+      setNaming(false);
+      setSoundName('');
+    });
   };
 
   return (
@@ -306,7 +325,7 @@ export function SetupScreen(props: {
           </span>
         </header>
 
-        {preview && pendingInstrument ? (
+        {preview && pendingActivate ? (
           <div className="setup-confirm">
             <p className="scope chip-blue">
               <span className="dot" aria-hidden="true" />
@@ -325,14 +344,7 @@ export function SetupScreen(props: {
               <button type="button" className="primary" disabled={busy} onClick={confirmActivate}>
                 {t('intention.apply')}
               </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setPreview(null);
-                  setPendingInstrument(null);
-                }}
-              >
+              <button type="button" disabled={busy} onClick={cancelActivate}>
                 {t('intention.cancel')}
               </button>
             </div>

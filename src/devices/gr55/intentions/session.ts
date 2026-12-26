@@ -34,10 +34,12 @@ import { readCtl, readExpression, translate, type FieldChange } from './translat
 const patch = TEMPORARY_PATCH;
 const MUTE = true;
 const SOUND = false;
+/** Ceiling for 297 USER probes. Not a measured pedal limit. */
+const CATALOG_SCAN_TIMEOUT_MS = 180_000;
 
 export interface Gr55IntentionSession extends IntentionSession {
   writeField(field: FieldReference<FieldType<unknown>>, value: unknown): Promise<OperationResult>;
-  scanUserCatalog(): Promise<UserSlotName[]>;
+  scanUserCatalog(signal?: AbortSignal): Promise<UserSlotName[]>;
   setGuitarOn(on: boolean): Promise<OperationResult>;
   setEffectsOn(on: boolean): Promise<OperationResult>;
   setGuitarLevel(level: number): Promise<OperationResult>;
@@ -171,8 +173,37 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
         await queue.run('apply', intention.kind, async () => {
           const again = translate(editor, system, intention);
           if (!again.ok) throw new MismatchError();
-          await commit(again.changes, true);
+          await commit(again.changes, intention.kind === 'recipe');
         });
+        return { ok: true };
+      } catch (error) {
+        return mapError(error);
+      }
+    },
+    async applyMany(intentions) {
+      if (queue.snapshot().blocked) return { ok: false, code: 'blocked' };
+      try {
+        if (queue.stale()) await reread();
+        for (const intention of intentions) {
+          const plan = translate(editor, system, intention);
+          if (!plan.ok) return plan;
+        }
+        await queue.run(
+          'apply',
+          intentions.map((intention) => intention.kind).join('+') || 'apply',
+          async () => {
+            const changes: FieldChange[] = [];
+            for (const intention of intentions) {
+              const again = translate(editor, system, intention);
+              if (!again.ok) throw new MismatchError();
+              changes.push(...again.changes);
+            }
+            await commit(
+              changes,
+              intentions.some((intention) => intention.kind === 'recipe'),
+            );
+          },
+        );
         return { ok: true };
       } catch (error) {
         return mapError(error);
@@ -237,13 +268,23 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
           : 'patch';
       return applyChanges([{ area, field, value }]);
     },
-    async scanUserCatalog() {
-      const entries: UserSlotName[] = [];
-      for (let slot = 0; slot < USER_PATCH_COUNT; slot++) {
-        const probe = await editor.readUserPatchProbe(slot);
-        entries.push({ slot, name: editor.nameOfPatch(probe) });
-      }
-      return entries;
+    async scanUserCatalog(signal) {
+      if (queue.snapshot().blocked) throw new QueueBlockedError();
+      return queue.run(
+        'read',
+        'catalog',
+        async () => {
+          const entries: UserSlotName[] = [];
+          if (signal?.aborted) return entries;
+          for (let slot = 0; slot < USER_PATCH_COUNT; slot++) {
+            if (signal?.aborted) return entries;
+            const probe = await editor.readUserPatchProbe(slot);
+            entries.push({ slot, name: editor.nameOfPatch(probe) });
+          }
+          return entries;
+        },
+        { timeoutMs: CATALOG_SCAN_TIMEOUT_MS },
+      );
     },
     setGuitarOn(on) {
       return applyChanges([

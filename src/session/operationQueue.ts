@@ -90,16 +90,22 @@ export class OperationQueue {
     this.publish();
   }
 
-  run<T>(kind: OperationKind, detail: string, work: () => Promise<T>): Promise<T> {
+  run<T>(
+    kind: OperationKind,
+    detail: string,
+    work: () => Promise<T>,
+    options?: { timeoutMs?: number },
+  ): Promise<T> {
     if (this.blocked && kind !== 'read') {
       return Promise.reject(new QueueBlockedError());
     }
+    const timeoutMs = options?.timeoutMs ?? this.timeoutMs;
     const job = this.tail.then(async () => {
       this.phase = kind === 'read' ? 'verifying' : kind === 'save' ? 'saving' : 'applying';
       this.detail = detail;
       this.publish();
       try {
-        const result = await withTimeout(work(), this.timeoutMs);
+        const result = await withTimeout(work(), timeoutMs);
         this.lastVerifiedAt = Date.now();
         this.phase = kind === 'read' ? 'idle' : kind === 'save' ? 'saved' : 'applied';
         this.detail = detail;

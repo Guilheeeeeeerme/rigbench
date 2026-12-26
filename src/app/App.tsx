@@ -30,8 +30,10 @@ export function App() {
             <Routes>
               <Route path="/" element={<Navigate to="/conectar" replace />} />
               <Route path="/conectar" element={<Gr55Screen />} />
-              <Route path="/show" element={<Gr55Screen />} />
-              <Route path="/setup" element={<Gr55Screen />} />
+              <Route element={<Gr55Screen />}>
+                <Route path="/show" />
+                <Route path="/setup" />
+              </Route>
               <Route path="/gr55/*" element={<Navigate to="/conectar" replace />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useT } from '../../copy';
 import { useAppDispatch } from '../../app/store/hooks';
@@ -40,6 +40,30 @@ export function AppShell({ editor }: { editor: Gr55Editor }) {
     dispatch(disconnectPedal());
     void navigate('/conectar');
   };
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'hidden') return;
+      const current = session.getState();
+      if (
+        current.blocked ||
+        current.phase === 'applying' ||
+        current.phase === 'saving' ||
+        current.phase === 'verifying' ||
+        current.phase === 'reading' ||
+        scanBusy
+      ) {
+        return;
+      }
+      void session.reread().catch(setError);
+    };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [session, scanBusy]);
 
   return (
     <div className="app-shell">

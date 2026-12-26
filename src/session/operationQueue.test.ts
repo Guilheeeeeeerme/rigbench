@@ -48,6 +48,17 @@ describe('operation queue', () => {
     expect(queue.snapshot().phase).toBe('idle');
   });
 
+  test('a run can use a longer timeout than the queue default', async () => {
+    const queue = new OperationQueue(30);
+    await expect(queue.run('read', 'slow', () => wait(80))).rejects.toBeInstanceOf(
+      QueueTimeoutError,
+    );
+    await queue.run('read', 'recover', async () => undefined);
+    await expect(
+      queue.run('read', 'slow', () => wait(80), { timeoutMs: 200 }),
+    ).resolves.toBeUndefined();
+  });
+
   test('a mismatch blocks until a later read', async () => {
     const queue = new OperationQueue(1000);
     await expect(

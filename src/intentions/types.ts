@@ -123,6 +123,8 @@ export interface IntentionSession {
   getState(): SessionView;
   preview(intention: MusicalIntention): PreviewResult;
   apply(intention: MusicalIntention): Promise<OperationResult>;
+  /** Translate and write several intentions as one verified batch. */
+  applyMany(intentions: readonly MusicalIntention[]): Promise<OperationResult>;
   save(slot: number): Promise<OperationResult>;
   /** Load a USER slot on the pedal and show the reading that comes back. */
   selectSlot(slot: number): Promise<OperationResult>;

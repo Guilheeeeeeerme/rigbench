@@ -30,6 +30,7 @@ export function Gr55ShowWorkspace({
   const [ready, setReady] = useState(false);
   const [catalogFailed, setCatalogFailed] = useState(false);
   const scanGen = useRef(0);
+  const scanAbort = useRef<AbortController | null>(null);
   const instruments = useMemo<SetupInstrument[]>(
     () =>
       INSTRUMENT_PROFILES.map((profile) => {
@@ -64,11 +65,14 @@ export function Gr55ShowWorkspace({
   );
 
   const refreshCatalog = useCallback(async () => {
+    scanAbort.current?.abort();
+    const abort = new AbortController();
+    scanAbort.current = abort;
     const gen = ++scanGen.current;
     setScanning(true);
     onScanBusy?.(true);
     try {
-      const entries = await session.scanUserCatalog();
+      const entries = await session.scanUserCatalog(abort.signal);
       if (gen !== scanGen.current) return;
       setFullCatalog(entries);
       setCatalog(namedUserSlots(entries));
@@ -90,6 +94,7 @@ export function Gr55ShowWorkspace({
   useEffect(() => {
     void refreshCatalog();
     return () => {
+      scanAbort.current?.abort();
       scanGen.current += 1;
       onScanBusy?.(false);
     };
@@ -140,13 +145,10 @@ export function Gr55ShowWorkspace({
           onSelectSlot={(slot) => {
             void session.selectSlot(slot);
           }}
-          onNewSound={(slot, name) => {
-            void session.selectSlot(slot).then((selected) => {
-              if (!selected.ok) return;
-              void session.writePatchName(name).then((named) => {
-                if (named.ok) void refreshCatalog();
-              });
-            });
+          onNewSound={async (slot, name) => {
+            const selected = await session.selectSlot(slot);
+            if (!selected.ok) return selected;
+            return session.writePatchName(name);
           }}
           {...mix}
         />

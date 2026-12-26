@@ -28,7 +28,7 @@ The pedal is the authority. RAM holds the last confirmed reading, the operation 
 ```
 
 - **`/`** and **`#/gr55/*`** redirect to Connect. There is no device Home in the live routes.
-- After a successful connect, the app lands on **Show**.
+- After a successful connect, the app lands on **Show**. Show and Setup share one connected session: mix snapshot, queue, and catalog survive room nav.
 - **Exit** disconnects MIDI and returns to **Connect** (`#/conectar`). Ports are not remembered.
 - **Sync** re-reads system, the sounding patch, and position without copying a USER slot over the temporary patch.
 
@@ -57,7 +57,7 @@ Choose instrument profile, optional PU TYPE when the profile requires it, calibr
 ### Sounds (🟠 working copy)
 
 - **Catalog** — same named USER slots as Show; tap to load.
-- **New sound** — when a free USER slot exists, name it (up to 16 characters) and create it on the pedal.
+- **New sound** — names the temporary patch on the first empty USER slot (up to 16 characters). The USER catalog updates after **Save**. Save stays explicit; New sound does not write the USER slot. On the simulated pedal, selecting an empty slot can show `User N` until Save.
 - **Recipes** — three reference recipes (`nylon-harmonica-exp`, `nylon-piano-strings-ctl`, `solo-without-guitar`). Refusal when EXP or CTL is already in use; nothing is written.
 - **Mix** and **Save** — same guitar/effects mix rules and save as Show for the current sounding patch.
 

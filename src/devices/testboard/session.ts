@@ -124,6 +124,13 @@ export function createTestSession(): IntentionSession {
       publish();
       return { ok: true };
     },
+    async applyMany(intentions) {
+      for (const intention of intentions) {
+        const result = await this.apply(intention);
+        if (!result.ok) return result;
+      }
+      return { ok: true };
+    },
     async selectSlot(slot) {
       if (state.blocked) return { ok: false, code: 'blocked' };
       confirmed = {

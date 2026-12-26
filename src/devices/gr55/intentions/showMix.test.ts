@@ -32,7 +32,40 @@ describe('show mix session', () => {
     expect(catalog).toHaveLength(297);
     expect(catalog[0]).toEqual({ slot: 0, name: 'Verse Pad' });
     expect(catalog.some((entry) => entry.name.trim().length === 0)).toBe(true);
-  }, 20_000);
+  }, 60_000);
+
+  test('catalog scan occupies the queue so a mix write waits its turn', async () => {
+    const { intentions } = await ready();
+    const order: string[] = [];
+    const scan = intentions.scanUserCatalog().then(() => {
+      order.push('scan');
+    });
+    const mix = intentions.setGuitarLevel(40).then((result) => {
+      expect(result).toEqual({ ok: true });
+      order.push('mix');
+    });
+    await Promise.all([scan, mix]);
+    expect(order).toEqual(['scan', 'mix']);
+  }, 60_000);
+
+  test('catalog scan is refused while the queue is blocked', async () => {
+    const { device, intentions } = await ready();
+    device.dropRequests = 1;
+    const failed = await intentions.setGuitarLevel(80);
+    expect(failed.ok).toBe(false);
+    expect(intentions.getState().blocked).toBe(true);
+    await expect(intentions.scanUserCatalog()).rejects.toMatchObject({ name: 'QueueBlockedError' });
+  });
+
+  test('an aborted catalog scan does not block the queue', async () => {
+    const { intentions } = await ready();
+    const abort = new AbortController();
+    abort.abort();
+    const entries = await intentions.scanUserCatalog(abort.signal);
+    expect(entries).toEqual([]);
+    expect(intentions.getState().blocked).toBe(false);
+    expect(await intentions.setGuitarLevel(40)).toEqual({ ok: true });
+  });
 
   test('effects fader scales PCM levels from the snapshot and leaves a zero layer at zero', async () => {
     const { editor, intentions } = await ready();
@@ -87,6 +120,27 @@ describe('show mix session', () => {
     expect(intentions.getState().blocked).toBe(true);
     const result = await intentions.setEffectsFader(50);
     expect(result).toEqual({ ok: false, code: 'blocked' });
+  });
+
+  test('a SYSTEM calibration apply does not re-baseline the effects snapshot', async () => {
+    const { intentions } = await ready();
+    await intentions.apply({ kind: 'recipe', id: 'nylon-piano-strings-ctl' });
+    const snapshot = intentions.getState().confirmed?.effectsSnapshot;
+    expect(snapshot?.pcm1).toBeGreaterThan(0);
+    expect(await intentions.setEffectsFader(50)).toEqual({ ok: true });
+    expect(intentions.getState().confirmed?.effectsSnapshot).toEqual(snapshot);
+    expect(intentions.getState().confirmed?.effectsFader).toBe(50);
+    expect(
+      await intentions.apply({
+        kind: 'calibration',
+        playFeel: 4,
+        lowVelocityCut: 3,
+        velocityDynamics: 6,
+      }),
+    ).toEqual({ ok: true });
+    const after = intentions.getState().confirmed;
+    expect(after?.effectsSnapshot).toEqual(snapshot);
+    expect(after?.effectsFader).toBe(50);
   });
 
   test('restore after a recipe refreshes the effects snapshot to the restored levels', async () => {

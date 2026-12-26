@@ -286,4 +286,10 @@ export const ptBR: typeof en = {
       bass: 'Bass',
     },
   },
+  show: {
+    nav: 'Palco',
+  },
+  setup: {
+    nav: 'Preparar',
+  },
 };

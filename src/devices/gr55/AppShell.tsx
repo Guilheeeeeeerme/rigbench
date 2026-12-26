@@ -1,12 +1,13 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useT } from '../../copy';
 import { useAppDispatch } from '../../app/store/hooks';
 import type { Gr55Editor } from './editor';
-import { exitToHome } from './connectionThunks';
+import { disconnectPedal } from './connectionThunks';
 import { LocaleSwitch } from '../../shell/LocaleSwitch';
 import { Gr55Workspace } from './Gr55Workspace';
 import { createGr55Session } from './intentions/session';
+import { setupRoute, showRoute } from './routes';
 import { useSystem } from './SystemParts';
 
 function errorText(error: unknown): string {
@@ -14,7 +15,7 @@ function errorText(error: unknown): string {
 }
 
 /**
- * Connected app: Exit · Read again · single patch workspace.
+ * Connected app: Exit · Show | Setup · Read again · single patch workspace.
  */
 export function AppShell({ editor }: { editor: Gr55Editor }) {
   const t = useT();
@@ -31,8 +32,8 @@ export function AppShell({ editor }: { editor: Gr55Editor }) {
   };
 
   const onExit = () => {
-    dispatch(exitToHome());
-    void navigate('/');
+    dispatch(disconnectPedal());
+    void navigate('/conectar');
   };
 
   return (
@@ -42,6 +43,11 @@ export function AppShell({ editor }: { editor: Gr55Editor }) {
           {t('gr55.exit')}
         </button>
         <h1 className="app-shell-title">{t('gr55.mvp.title')}</h1>
+        <nav className="app-shell-nav">
+          <NavLink to={`/${showRoute}`}>{t('show.nav')}</NavLink>
+          <span aria-hidden="true"> | </span>
+          <NavLink to={`/${setupRoute}`}>{t('setup.nav')}</NavLink>
+        </nav>
         <div className="app-shell-actions">
           <LocaleSwitch inline />
           <span className="hint" role="status">

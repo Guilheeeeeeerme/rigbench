@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
-import { useT } from '../../copy';
+import { useEffect } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../app/store/hooks';
 import { setPhase } from '../../app/store/slices/connectionSlice';
 import { AppShell } from './AppShell';
-import { connectRoute, patchHref, patchRoute } from './routes';
+import { connectRoute, setupRoute, showRoute } from './routes';
 import { SystemProvider } from './SystemParts';
 import { ConnectScreen } from './ConnectScreen';
 import { getLiveConnection, retainLiveConnection } from './connectionRuntime';
@@ -14,12 +13,11 @@ import { getLiveConnection, retainLiveConnection } from './connectionRuntime';
  * pedal is restored from the browser.
  */
 export default function Gr55Screen() {
-  const t = useT();
   const dispatch = useAppDispatch();
+  const location = useLocation();
   const phase = useAppSelector((state) => state.connection.phase);
-  const [, setError] = useState<unknown>();
-  void setError;
   const live = phase === 'connected' ? getLiveConnection() : undefined;
+  const path = location.pathname;
 
   useEffect(() => {
     const release = retainLiveConnection(() => {
@@ -29,41 +27,27 @@ export default function Gr55Screen() {
   }, [dispatch]);
 
   if (phase !== 'connected' || !live) {
-    return <ConnectScreen />;
+    return (
+      <>
+        {path !== `/${connectRoute}` ? <Navigate to={`/${connectRoute}`} replace /> : null}
+        <ConnectScreen />
+      </>
+    );
+  }
+
+  if (path === `/${connectRoute}` || path === '/') {
+    return <Navigate to={`/${showRoute}`} replace />;
   }
 
   const { editor, system } = live;
 
-  return (
-    <SystemProvider value={system}>
-      <Routes>
-        <Route index element={<Navigate to={patchRoute} replace />} />
-        <Route path={connectRoute} element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path={patchRoute} element={<AppShell editor={editor} />} />
-        {/* Legacy addresses → Patch workspace */}
-        <Route path="bank" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path="global" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path="palco" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path="estudio" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path="maestro" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path="editor/*" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path="configuracao" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path="configurar" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path="dispositivo/*" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path="setup" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route path="device" element={<Navigate to={`../${patchRoute}`} replace />} />
-        <Route
-          path="*"
-          element={
-            <main className="gate">
-              <h1>{t('app.notFound')}</h1>
-              <p>
-                <Link to={patchHref}>{t('gr55.navPatch')}</Link>
-              </p>
-            </main>
-          }
-        />
-      </Routes>
-    </SystemProvider>
-  );
+  if (path === `/${showRoute}` || path === `/${setupRoute}`) {
+    return (
+      <SystemProvider value={system}>
+        <AppShell editor={editor} />
+      </SystemProvider>
+    );
+  }
+
+  return <Navigate to={`/${showRoute}`} replace />;
 }

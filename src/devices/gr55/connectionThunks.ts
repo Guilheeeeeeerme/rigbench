@@ -245,7 +245,7 @@ export function disconnectPedal() {
 }
 
 /**
- * Exit the app: drop MIDI, purge connection resume prefs, leave for Home.
+ * Exit the app: drop MIDI, purge connection resume prefs, leave for Connect.
  * Does not touch pedal configuration (nothing of that is stored locally).
  */
 export function exitToHome() {

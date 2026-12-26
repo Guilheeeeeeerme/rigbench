@@ -286,4 +286,10 @@ export const en = {
       bass: 'Bass',
     },
   },
+  show: {
+    nav: 'Show',
+  },
+  setup: {
+    nav: 'Setup',
+  },
 };

@@ -43,7 +43,7 @@ export function ConnectScreen() {
 
   return (
     <main className="connect">
-      <Link className="brand" to="/">
+      <Link className="brand" to="/conectar">
         {t('app.name')}
       </Link>
       <h1>{t('connection.title')}</h1>

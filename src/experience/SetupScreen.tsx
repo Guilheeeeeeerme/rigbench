@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type JSX } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type JSX } from 'react';
 import { useT } from '../copy';
 import type { Translate } from '../copy';
 import type {
@@ -165,12 +165,15 @@ export function SetupScreen(props: {
   const [soundName, setSoundName] = useState('');
   const gkHold = useRef(false);
 
-  const seedGkFromConfirmed = (gk: NonNullable<NonNullable<typeof confirmed>['gk']>) => {
-    setFeel(gk.playFeel);
-    setCut(gk.lowVelocityCut);
-    setDynamics(gk.velocityDynamics);
-    setSens([0, 1, 2, 3, 4, 5].map((index) => gk.sens[index] ?? 0));
-  };
+  const seedGkFromConfirmed = useCallback(
+    (gk: NonNullable<NonNullable<typeof confirmed>['gk']>) => {
+      setFeel(gk.playFeel);
+      setCut(gk.lowVelocityCut);
+      setDynamics(gk.velocityDynamics);
+      setSens([0, 1, 2, 3, 4, 5].map((index) => gk.sens[index] ?? 0));
+    },
+    [],
+  );
 
   const loadInstrumentDefaults = (next: SetupInstrument, nextCalibrationId: string) => {
     const defaults = gkDefaults(next, nextCalibrationId);
@@ -190,7 +193,7 @@ export function SetupScreen(props: {
     const gk = confirmed.gk;
     if (!gk) return;
     seedGkFromConfirmed(gk);
-  }, [confirmed]);
+  }, [confirmed, seedGkFromConfirmed]);
 
   const instrument =
     props.instruments.find((item) => item.id === instrumentId) ?? props.instruments[0];
@@ -659,7 +662,9 @@ export function SetupScreen(props: {
             onClick={props.onSave}
           >
             {t('intention.save')}
-            {confirmed?.tempDiffersFromUser ? <span className="now-dot" aria-hidden="true" /> : null}
+            {confirmed?.tempDiffersFromUser ? (
+              <span className="now-dot" aria-hidden="true" />
+            ) : null}
           </button>
           <p className="hint">{t('intention.powerOff')}</p>
         </footer>

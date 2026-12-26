@@ -13,8 +13,8 @@ English. Policy: [docs/current/show-setup.md](./docs/current/show-setup.md) (Lan
 The UI is a dark Linear-inspired shell (Inter, indigo accent) — see
 [docs/current/ui-guidelines.md](./docs/current/ui-guidelines.md).
 
-| Device       | Status                                                           |
-| ------------ | ---------------------------------------------------------------- |
+| Device       | Status                                             |
+| ------------ | -------------------------------------------------- |
 | Roland GR-55 | Connect → Show / Setup (WIP); connect is a gesture |
 
 Contributors and coding agents: start at [AGENTS.md](./AGENTS.md), then [docs/](./docs/) —

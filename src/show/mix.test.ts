@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import {
-  effectsFaderFromLevels,
-  scaleEffectsMix,
-  snapshotIsSilent,
-} from './mix';
+import { effectsFaderFromLevels, scaleEffectsMix, snapshotIsSilent } from './mix';
 
 describe('effects mix', () => {
   const snapshot = { pcm1: 80, pcm2: 40, modeling: 0 };

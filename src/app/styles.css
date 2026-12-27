@@ -577,6 +577,85 @@ body:has(.app-shell) .locale-switch:not(.is-inline) {
   min-width: 0;
 }
 
+.conversation-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  position: sticky;
+  top: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  padding: var(--space-4);
+  min-height: 16rem;
+  max-height: calc(100dvh - 8rem);
+}
+
+.conversation-panel h2 {
+  margin: 0;
+}
+
+.conversation-panel__messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow: auto;
+  flex: 1;
+  min-height: 6rem;
+}
+
+.conversation-panel__owner,
+.conversation-panel__assistant,
+.conversation-panel__error {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+.conversation-panel__owner {
+  color: var(--text-primary);
+}
+
+.conversation-panel__assistant {
+  color: var(--text-secondary);
+}
+
+.conversation-panel__error {
+  color: var(--danger);
+}
+
+.conversation-card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: var(--surface-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.conversation-card ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.conversation-panel__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.conversation-panel__form textarea {
+  width: 100%;
+  min-height: 4.5rem;
+  resize: vertical;
+  background: var(--surface-base);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  font: inherit;
+}
+
 .group-stack {
   display: flex;
   flex-direction: column;

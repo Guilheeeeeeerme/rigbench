@@ -172,7 +172,12 @@ export function Gr55ShowWorkspace({
           {...mix}
         />
       ) : room === 'instrumento' ? (
-        <InstrumentScreen session={session} host={host} instruments={instruments} />
+        <InstrumentScreen
+          session={session}
+          editor={editor}
+          host={host}
+          instruments={instruments}
+        />
       ) : (
         <ShowScreen
           session={session}

@@ -2,14 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useT } from '../copy';
 import type { Translate } from '../copy';
 import type {
-  IntentionSession,
   MusicalIntention,
   OperationResult,
   PreviewGroup,
   PreviewResult,
 } from '../intentions/types';
+import type { GkMode, Gr55Editor } from '../devices/gr55/editor';
 import type { FieldHost } from '../devices/gr55/FieldControl';
+import type { Gr55IntentionSession } from '../devices/gr55/intentions/session';
 import { buildSystemPages } from '../devices/gr55/systemPages';
+import { ConversationPanel } from './ConversationPanel';
 import { GroupStack } from './GroupStack';
 import type { SetupCalibration, SetupInstrument } from './SetupScreen';
 
@@ -89,7 +91,8 @@ function clampInt(value: string, min: number, max: number, fallback: number): nu
 }
 
 export function InstrumentScreen(props: {
-  session: IntentionSession;
+  session: Gr55IntentionSession;
+  editor: Gr55Editor;
   host: FieldHost;
   instruments: readonly SetupInstrument[];
 }): JSX.Element {
@@ -126,6 +129,11 @@ export function InstrumentScreen(props: {
   const [notice, setNotice] = useState<string>();
   const gkHold = useRef(false);
   const pages = useMemo(() => buildSystemPages(t), [t]);
+  const gkMode = useSyncExternalStore(
+    props.editor.subscribe,
+    () => props.editor.gkMode,
+    () => props.editor.gkMode,
+  ) as GkMode;
 
   const seedGkFromConfirmed = useCallback(
     (gk: NonNullable<NonNullable<typeof confirmed>['gk']>) => {
@@ -455,7 +463,16 @@ export function InstrumentScreen(props: {
           confirmSystemWrite={confirmSystemWrite}
         />
       </div>
-      <aside className="room-layout__conversation" aria-hidden="true" />
+      <aside className="room-layout__conversation">
+        <ConversationPanel
+          room="system"
+          mode={gkMode}
+          session={props.session}
+          host={props.host}
+          ready={Boolean(confirmed) && !state.blocked}
+          midiLocked={busy}
+        />
+      </aside>
     </div>
   );
 }

@@ -310,6 +310,17 @@ export const ptBR: typeof en = {
     guitarOn: 'Guitarra ligada',
     effectsOn: 'Efeitos ligados',
   },
+  ai: {
+    title: 'Conversa',
+    prompt: 'Pergunte ou peça uma alteração',
+    send: 'Enviar',
+    confirm: 'Confirmar',
+    cancel: 'Cancelar',
+    unavailable: 'O assistente está indisponível. Os controles do pedal continuam ativos.',
+    refused: 'Essa alteração não é permitida nesta sala. Nada foi escrito.',
+    change: (field: string, from: string, to: string) => `${field}: ${from} → ${to}`,
+    saveSlot: (slot: number) => `Depois gravar no USER ${slot}`,
+  },
   som: {
     nav: 'Som',
     open: 'Abrir Som',

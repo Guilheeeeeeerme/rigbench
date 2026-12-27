@@ -309,6 +309,17 @@ export const en = {
     guitarOn: 'Guitar on',
     effectsOn: 'Effects on',
   },
+  ai: {
+    title: 'Conversation',
+    prompt: 'Ask or request a change',
+    send: 'Send',
+    confirm: 'Confirm',
+    cancel: 'Cancel',
+    unavailable: 'The assistant is unavailable. Pedal controls still work.',
+    refused: 'That change is not allowed in this room. Nothing was written.',
+    change: (field: string, from: string, to: string) => `${field}: ${from} → ${to}`,
+    saveSlot: (slot: number) => `Then save to USER ${slot}`,
+  },
   som: {
     nav: 'Som',
     open: 'Open Som',

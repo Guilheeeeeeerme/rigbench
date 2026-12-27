@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type JSX } from 'react';
 import { useT } from '../copy';
-import type { IntentionSession, OperationResult } from '../intentions/types';
+import type { OperationResult } from '../intentions/types';
 import { snapshotIsSilent } from '../show/mix';
 import type { FieldHost } from '../devices/gr55/FieldControl';
 import type { GkMode, Gr55Editor } from '../devices/gr55/editor';
+import type { Gr55IntentionSession } from '../devices/gr55/intentions/session';
 import { buildPages } from '../devices/gr55/pages';
+import { ConversationPanel } from './ConversationPanel';
 import { GroupStack } from './GroupStack';
 
 export function SomScreen(props: {
-  session: IntentionSession;
+  session: Gr55IntentionSession;
   editor: Gr55Editor;
   host: FieldHost;
   catalog: readonly { slot: number; name: string }[];
@@ -255,7 +257,16 @@ export function SomScreen(props: {
 
         <GroupStack pages={pages} host={props.host} locked={busy} />
       </div>
-      <aside className="room-layout__conversation" aria-hidden="true" />
+      <aside className="room-layout__conversation">
+        <ConversationPanel
+          room="patch"
+          mode={gkMode}
+          session={props.session}
+          host={props.host}
+          ready={Boolean(confirmed) && !state.blocked}
+          midiLocked={busy}
+        />
+      </aside>
     </div>
   );
 }

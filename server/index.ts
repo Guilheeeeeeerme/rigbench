@@ -6,6 +6,13 @@ import {
   sessionSetCookie,
   verifyPassword,
 } from './auth.ts';
+import {
+  buildSystemPrompt,
+  completeChat,
+  parseAiReply,
+  resolveOpenRouterApiKey,
+  resolveOpenRouterModel,
+} from './openrouter.ts';
 
 const HOST = '127.0.0.1';
 const PORT = 8787;
@@ -22,6 +29,14 @@ function sendUnauthorized(res: ServerResponse): void {
 function sendNoContent(res: ServerResponse, headers?: Record<string, string>): void {
   res.writeHead(204, headers);
   res.end();
+}
+
+function sendJson(res: ServerResponse, status: number, body: unknown): void {
+  res.writeHead(status, {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store',
+  });
+  res.end(JSON.stringify(body));
 }
 
 function cookieHeader(req: IncomingMessage): string | undefined {
@@ -88,6 +103,82 @@ function handleSession(req: IncomingMessage, res: ServerResponse): void {
   sendNoContent(res);
 }
 
+function hasValidSession(req: IncomingMessage): boolean {
+  const auth = configuredAuth();
+  return Boolean(auth && readSessionCookie(auth.secret, cookieHeader(req), Date.now()));
+}
+
+function chatRequestFromBody(
+  body: unknown,
+):
+  | {
+      room: 'patch' | 'system';
+      locale: 'en' | 'pt-BR';
+      text: string;
+      snapshot: unknown;
+    }
+  | undefined {
+  if (!body || typeof body !== 'object') {
+    return undefined;
+  }
+  const obj = body as Record<string, unknown>;
+  if (obj.room !== 'patch' && obj.room !== 'system') {
+    return undefined;
+  }
+  if (obj.locale !== 'en' && obj.locale !== 'pt-BR') {
+    return undefined;
+  }
+  if (typeof obj.text !== 'string') {
+    return undefined;
+  }
+  return {
+    room: obj.room,
+    locale: obj.locale,
+    text: obj.text,
+    snapshot: obj.snapshot,
+  };
+}
+
+async function handleAiChat(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  if (!hasValidSession(req)) {
+    sendUnauthorized(res);
+    return;
+  }
+  let body: unknown;
+  try {
+    body = await readJsonBody(req);
+  } catch {
+    sendJson(res, 400, { error: 'invalid' });
+    return;
+  }
+  const request = chatRequestFromBody(body);
+  if (!request) {
+    sendJson(res, 400, { error: 'invalid' });
+    return;
+  }
+  const apiKey = resolveOpenRouterApiKey();
+  if (!apiKey) {
+    sendJson(res, 503, { error: 'unavailable' });
+    return;
+  }
+  try {
+    const raw = await completeChat({
+      apiKey,
+      model: resolveOpenRouterModel(),
+      system: buildSystemPrompt(request.locale, request.room),
+      user: JSON.stringify({
+        room: request.room,
+        locale: request.locale,
+        text: request.text,
+        snapshot: request.snapshot,
+      }),
+    });
+    sendJson(res, 200, parseAiReply(raw));
+  } catch {
+    sendJson(res, 502, { error: 'unavailable' });
+  }
+}
+
 const server = createServer((req, res) => {
   void (async () => {
     const path = (req.url ?? '').split('?')[0];
@@ -102,6 +193,10 @@ const server = createServer((req, res) => {
     }
     if (method === 'GET' && path === '/api/session') {
       handleSession(req, res);
+      return;
+    }
+    if (method === 'POST' && path === '/api/ai/chat') {
+      await handleAiChat(req, res);
       return;
     }
     res.writeHead(404);

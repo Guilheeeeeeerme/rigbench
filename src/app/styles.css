@@ -559,6 +559,63 @@ body:has(.app-shell) .locale-switch:not(.is-inline) {
   border: 0;
 }
 
+.room-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.room-layout__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.room-layout__conversation {
+  min-width: 0;
+}
+
+.group-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.group-stack details {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-raised);
+}
+
+.group-stack summary {
+  padding: var(--space-3) var(--space-4);
+  font-weight: 650;
+  color: var(--text-primary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.group-stack summary::-webkit-details-marker {
+  display: none;
+}
+
+.group-stack summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: var(--space-2);
+  color: var(--text-tertiary);
+}
+
+.group-stack details[open] summary::before {
+  content: '▾';
+}
+
+.group-stack details .advanced-section {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
 .advanced-patch-editor {
   margin-top: var(--space-5);
 }

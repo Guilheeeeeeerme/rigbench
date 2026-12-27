@@ -13,6 +13,8 @@ reports/
 .claude/
 .codex/
 .opencode/
+.superpowers/
+.worktrees/
 .cursor/*
 !.cursor/rules/
 !.cursor/rules/**

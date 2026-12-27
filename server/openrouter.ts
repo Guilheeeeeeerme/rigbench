@@ -39,8 +39,14 @@ export async function completeChat(input: {
   return content;
 }
 
+function unwrapModelJson(raw: string): string {
+  const trimmed = raw.trim();
+  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  return fenced ? fenced[1].trim() : trimmed;
+}
+
 export function parseAiReply(raw: string): AiReply {
-  const parsed = JSON.parse(raw) as unknown;
+  const parsed = JSON.parse(unwrapModelJson(raw)) as unknown;
   if (!parsed || typeof parsed !== 'object') {
     throw new Error('invalid reply');
   }

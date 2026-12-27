@@ -8,6 +8,13 @@ test('parses a text reply', () => {
   });
 });
 
+test('parses a fenced JSON reply', () => {
+  expect(parseAiReply('```json\n{"kind":"text","text":"Delay is 20"}\n```')).toEqual({
+    kind: 'text',
+    text: 'Delay is 20',
+  });
+});
+
 test('parses a proposal', () => {
   expect(
     parseAiReply(

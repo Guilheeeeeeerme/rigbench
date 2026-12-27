@@ -29,6 +29,8 @@ import {
   type EffectsMix,
 } from '../../../show/mix';
 import type { UserSlotName } from '../../../show/userCatalog';
+import { fieldById, type RoomScope } from '../fieldCatalog';
+import { snapshotFromPatchImage, type PatchSnapshot } from '../patchSnapshot';
 import { readCtl, readExpression, translate, type FieldChange } from './translate';
 
 const patch = TEMPORARY_PATCH;
@@ -40,6 +42,11 @@ const CATALOG_SCAN_TIMEOUT_MS = 180_000;
 export interface Gr55IntentionSession extends IntentionSession {
   writeField(field: FieldReference<FieldType<unknown>>, value: unknown): Promise<OperationResult>;
   scanUserCatalog(signal?: AbortSignal): Promise<UserSlotName[]>;
+  readUserPatchSnapshot(slot: number): Promise<PatchSnapshot>;
+  applyCatalogChanges(
+    room: RoomScope,
+    changes: Array<{ fieldId: string; value: string | number | boolean }>,
+  ): Promise<OperationResult>;
   setGuitarOn(on: boolean): Promise<OperationResult>;
   setEffectsOn(on: boolean): Promise<OperationResult>;
   setGuitarLevel(level: number): Promise<OperationResult>;
@@ -267,6 +274,21 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
           ? 'system'
           : 'patch';
       return applyChanges([{ area, field, value }]);
+    },
+    async readUserPatchSnapshot(slot) {
+      return queue.run('read', 'read', async () => {
+        const image = await editor.readUserPatch(slot);
+        return snapshotFromPatchImage(image, slot, editor.gkMode);
+      });
+    },
+    async applyCatalogChanges(room, changes) {
+      const mapped: FieldChange[] = [];
+      for (const change of changes) {
+        const entry = fieldById(change.fieldId, editor.gkMode);
+        if (!entry || entry.area !== room) return { ok: false, code: 'failed' };
+        mapped.push({ area: entry.area, field: entry.field, value: change.value });
+      }
+      return applyChanges(mapped);
     },
     async scanUserCatalog(signal) {
       if (queue.snapshot().blocked) throw new QueueBlockedError();

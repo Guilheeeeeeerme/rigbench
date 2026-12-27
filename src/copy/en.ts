@@ -25,6 +25,13 @@ export const en = {
     firefoxNotice:
       'Firefox needs an extra MIDI permission. Allow it when asked, or Rigbench cannot reach the pedal.',
   },
+  auth: {
+    title: 'Sign in',
+    password: 'Password',
+    submit: 'Sign in',
+    failed: 'Could not sign in.',
+    signingIn: 'Signing in…',
+  },
   home: {
     title: 'Pick your device',
     open: 'Open editor',

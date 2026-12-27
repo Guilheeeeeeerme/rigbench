@@ -29,6 +29,13 @@ export const ptBR: typeof en = {
     firefoxNotice:
       'O Firefox pede uma permissão MIDI extra. Permita quando perguntar, senão o Rigbench não alcança o pedal.',
   },
+  auth: {
+    title: 'Entrar',
+    password: 'Senha',
+    submit: 'Entrar',
+    failed: 'Não foi possível entrar.',
+    signingIn: 'Entrando…',
+  },
   home: {
     title: 'Escolha seu dispositivo',
     open: 'Abrir editor',

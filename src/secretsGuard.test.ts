@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = join(fileURLToPath(new URL('..', import.meta.url)));
 
-/** Patterns that look like real Gemini / Google API keys. */
-const FORBIDDEN = [/AIza[\w-]{20,}/, /AQ\./];
+/** Patterns that look like real Gemini / Google / OpenRouter API keys. */
+const FORBIDDEN = [/AIza[\w-]{20,}/, /AQ\./, /sk-or-v1-[\w-]{16,}/];
 
 const SKIP_DIRS = new Set([
   'node_modules',
@@ -60,7 +60,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 describe('secrets guard', () => {
-  it('rejects Gemini/Google key-shaped strings anywhere in the repo', () => {
+  it('rejects Gemini/Google and OpenRouter key-shaped strings anywhere in the repo', () => {
     const hits: string[] = [];
     for (const file of walk(ROOT)) {
       let text: string;

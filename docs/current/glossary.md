@@ -45,11 +45,11 @@ GUITAR ⇄ BASS is system-wide: confirm and warn that it affects all 297 user sl
 
 ## Surfaces (current IA)
 
+Anatomy, routes, prefixes, and confirmed writes: [show-setup.md](./show-setup.md).
+
 | Surface | Route | Role |
 | --- | --- | --- |
 | **Connect** | `#/conectar` | MIDI ports after a gesture; no remembered ports |
-| **Show** | `#/show` | Named USER sounds, mix, save. Default after connect. |
-| **Setup** | `#/setup` | Instrument/GK, sounds, recipes, mix, save |
-
-`#/` and `/gr55/*` redirect to Connect. Anatomy: [show-setup.md](./show-setup.md). Legacy hash
-segments (`bank`, `global`, `palco`, `estudio`, `maestro`, …) are not live routes.
+| **Show** | `#/show` | Named USER sounds in four bands, mix. Default after connect. No Save. No conversation. |
+| **Ensaio** | `#/ensaio` | Whole temporary patch, type, prefix Save, conversation. |
+| **Instrumento** | `#/instrumento` | Whole mapped system, conversation. |

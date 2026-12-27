@@ -3,7 +3,7 @@
 
 # GR-55 intention workspace
 
-Historical description of the patch-board experience (superseded by Show and Setup). For live routes, surfaces, language, and confirmed writes, use [show-setup.md](./show-setup.md).
+Historical description of the patch-board experience (superseded by Show, Ensaio, and Instrumento). For live routes, surfaces, language, and confirmed writes, use [show-setup.md](./show-setup.md).
 
 The screen turned a musical intention into a short list of fields that already exist on the address map. It did not import SysEx addresses.
 

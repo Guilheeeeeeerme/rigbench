@@ -5,6 +5,8 @@
 
 One GR-55 was read and then written on 12 Nov 2026 (Windows, MIDI port name `USB MIDI Interface`). That session measured the rows that say so. It did not PATCH WRITE a USER slot and it did not power-cycle the pedal. USER `03-1` (`StackOfSoloSynth`) was left as read. The simulated pedal covered the two recipes this patch refused, instrument activation, and a verified save to USER `02-1`.
 
+On 27 Dec 2026, Chrome on this PC signed in at `https://rigbench.gflab.dev`, connected to the same USB MIDI Interface, and landed on Palco with sounding patch `Asian DADGAD` and Confirmado. Som opened. Delay write, AI confirm, compare, Instrumento refusal, Palco mix, PATCH WRITE, and power-cycle were not measured in that pass.
+
 | Capability | GR-55 claim | Evidence |
 | --- | --- | --- |
 | Read mapped patch, system, GK, and assign blocks | Used by the app | 12 Nov 2026: identity passed, sounding patch `StackOfSoloSynth` at USER `03-1`, confirmed at 11:32:34. GK play feel 4, low-velocity cut 8, velocity dynamics 5, string sens 28. PCM layers `ResoSawLead` and `Warmy Lead`. Expression and CTL both read as already in use. Classified as a custom patch. |
@@ -20,6 +22,6 @@ One GR-55 was read and then written on 12 Nov 2026 (Windows, MIDI port name `USB
 | Brand, playing style, recipe label | Session RAM only. The screen says they vanish on reload | Not stored on the pedal |
 | Operation timeout | 12 seconds, provisional | Not measured |
 | Reading stays fresh | 20 seconds, provisional | Not measured |
-| Android Chrome USB to GR-55 | Unclaimed | Open. GitHub Pages + tablet test not run. |
+| Android Chrome USB to GR-55 | Unclaimed | Open. Hosted origin + tablet test not run. |
 
 Until a row changes, the interface says that automatic saving has not been measured and that a verified save does not promise survival after the pedal is switched off.

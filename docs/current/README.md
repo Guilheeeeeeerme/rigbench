@@ -5,10 +5,10 @@ The audit ritual lives in [AGENTS.md](../../AGENTS.md) (Documentation).
 
 | File | Topic | Authority |
 | --- | --- | --- |
-| [show-setup.md](./show-setup.md) | Show / Setup IA, writes, language | **SoT** — product IA |
+| [show-setup.md](./show-setup.md) | Show / Ensaio / Instrumento IA, sign-in, AI confirm, writes, language | **SoT** — product IA |
 | [intention-workbench.md](./intention-workbench.md) | Former patch-board IA | **Superseded** — [show-setup.md](./show-setup.md) |
 | [capability-matrix.md](./capability-matrix.md) | What is still unmeasured on a real GR-55 | **SoT** — hardware claims |
-| [connection-resume.md](./connection-resume.md) | MIDI connect, Exit, Sync, storage | **SoT** — connect |
+| [connection-resume.md](./connection-resume.md) | MIDI connect, Exit, Sync, storage, production origin | **SoT** — connect |
 | [gr55-config-scope.md](./gr55-config-scope.md) | SYSTEM vs patch parameter inventory | **SoT** — parameter taxonomy |
 | [ui-guidelines.md](./ui-guidelines.md) | Linear dark tokens | **SoT** — visual design |
 | [glossary.md](./glossary.md) | Scope chips and UI wording | **SoT** — terminology |

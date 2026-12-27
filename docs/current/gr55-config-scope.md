@@ -1,6 +1,6 @@
 # GR-55 configuration scope report
 
-**Status:** Live taxonomy SoT for SYSTEM (🔵) vs patch (🟠) memory. App surfaces: Show and Setup
+**Status:** Live taxonomy SoT for SYSTEM (🔵) vs patch (🟠) memory. App surfaces: Show, Ensaio, and Instrumento
 (see [show-setup.md](./show-setup.md)).  
 **Date:** 2026-10-11  
 **Primary source:** Roland GR-55 Owner’s Manual EN

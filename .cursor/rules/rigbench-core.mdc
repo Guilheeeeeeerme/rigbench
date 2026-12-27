@@ -2,7 +2,7 @@
 
 - Precedence: **code** → `AGENTS.md` + `docs/current/` → `README.md` → `docs/archive/` (never overrides).
 - Ignore `docs/archive/prompt-v2-rigbench-palco.md` as a live briefing.
-- App after connect: **Show** (`#/show`) and **Setup** (`#/setup`). Connect otherwise (`#/conectar`). No AI in the MVP shell.
+- App after connect: **Show** (`#/show`), **Ensaio** (`#/ensaio`), and **Instrumento** (`#/instrumento`). Connect otherwise (`#/conectar`). Sign-in first. Show has no AI. Ensaio and Instrumento confirm before an AI write.
 - Product SoT: `docs/current/show-setup.md`. Hardware claims: `docs/current/capability-matrix.md`. Connect/Exit: `docs/current/connection-resume.md`.
 - Authority: one verified operation at a time; the mirror updates from the readback. Save is an explicit verified USER write. Nothing but `rigbench.locale` is stored in the browser.
 - Do not rewrite `src/protocol/**` or `src/midi/**` unless the task explicitly requires it.

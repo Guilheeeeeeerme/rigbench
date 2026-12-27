@@ -16,7 +16,7 @@ Quick task → doc lookup:
 
 | Task | Go to |
 | --- | --- |
-| Change product IA, routes, surfaces | `current/show-setup.md` |
+| Change product IA, routes, surfaces | `current/show-setup.md` (Show / Ensaio / Instrumento) |
 | Claim a behavior on a real GR-55 | `current/capability-matrix.md` |
 | Touch connect / Exit / Sync | `current/connection-resume.md` |
 | Change SYSTEM (🔵) vs patch (🟠) fields | `current/gr55-config-scope.md` |

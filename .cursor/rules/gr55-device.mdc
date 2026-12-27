@@ -1,9 +1,9 @@
 # GR-55 device layer
 
-- Routes SoT: `routes.ts` (`conectar`, `show`, `setup`). Connected surfaces: Show and Setup. `/gr55/*` redirects to Connect.
-- Shell: `AppShell.tsx` — Exit · Show | Setup · Sync · `Gr55ShowWorkspace` (no AI anywhere).
-- Workspace: `src/experience/ShowScreen.tsx`, `SetupScreen.tsx` plus `src/devices/gr55/intentions/`. What the musician sees: [docs/current/show-setup.md](../../docs/current/show-setup.md). No rhythm catalog.
-- Advanced exists as `AdvancedPatchEditor.tsx` on `verifiedFieldHost` (same queue) but is not linked from Show or Setup.
+- Routes SoT: `routes.ts` (`conectar`, `show`, `ensaio`, `instrumento`). Connected surfaces: Show, Ensaio, and Instrumento. `#/som`, `#/setup`, and `#/preparar` redirect to Ensaio. `#/palco` redirects to Show. `/gr55/*` redirects to Connect.
+- Shell: `AppShell.tsx` — Exit · Show | Ensaio | Instrumento · Sync · `Gr55ShowWorkspace`. Show has no conversation. Ensaio and Instrumento confirm before an AI write.
+- Workspace: `src/experience/ShowScreen.tsx`, `EnsaioScreen.tsx`, `InstrumentScreen.tsx` plus `src/devices/gr55/intentions/`. What the musician sees: [docs/current/show-setup.md](../../docs/current/show-setup.md). No rhythm catalog.
+- Advanced exists as `AdvancedPatchEditor.tsx` on `verifiedFieldHost` (same queue) but is not linked from Show, Ensaio, or Instrumento.
 - Connect / Exit: `connectionThunks.ts`. No port memory. SoT [docs/current/connection-resume.md](../../docs/current/connection-resume.md). Live MIDI in `connectionRuntime`, not Redux. Exit lands on Connect.
 - On connect: identify, then `readSystem` → system `load` → `readPatch` → `readPatchLocation`. No writes during discovery; then land on Show.
 - **Writes, save, authority**: [docs/current/show-setup.md](../../docs/current/show-setup.md) (Confirmed writes). One verified operation; the mirror updates from the readback.

@@ -1,6 +1,6 @@
 # Mobile platform truth
 
-> **Status: platform facts only.** Shipped IA is Connect → Show / Setup
+> **Status: platform facts only.** Shipped IA is Connect → Show / Ensaio / Instrumento
 > ([show-setup.md](./show-setup.md)).
 > The Stage-era mobile brief stays in
 > [archive/research/mobile-gr55-system-prompt.md](../archive/research/mobile-gr55-system-prompt.md).
@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | **Chrome / Edge on a computer** | Supported | **Source of truth** today (`BrowserGate`, README) |
 | **Firefox (desktop)** | Works; extra SysEx permission notice | Supported with notice |
-| **Android Chrome + USB-C / OTG** | API category possible; **unclaimed** on GR-55 | Open. GitHub Pages + tablet test not run — see [capability-matrix.md](./capability-matrix.md) |
+| **Android Chrome + USB-C / OTG** | API category possible; **unclaimed** on GR-55 | Open. Hosted origin + tablet test not run — see [capability-matrix.md](./capability-matrix.md) |
 | **iPhone / iPad (any browser)** | **No Web MIDI** | Hard block; needs a future native MIDI bridge |
 | **Safari (desktop)** | No Web MIDI | Unsupported |
 

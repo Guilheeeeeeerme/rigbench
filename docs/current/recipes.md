@@ -19,7 +19,7 @@ Product IA SoT: [show-setup.md](./show-setup.md).
    ([gr55-config-scope.md](./gr55-config-scope.md)) or a captured dump.
 3. `systemState.ts` writes are **immediate DT1** — there is no staging layer; controls gate on
    an impact confirm dialog instead. Never queue a hidden write.
-4. Surface a system field from `systemMap.ts` on Setup (instrument block), or in Advanced when it is a patch field.
+4. Surface a system field from `systemMap.ts` on Instrumento, or in Advanced when it is a patch field.
 5. Confirm dialogs must name what changes. Guitar/Bass mode needs the high-impact warning.
 6. Tests: `system.test.ts`. Unmeasured hardware claims stay in [capability-matrix.md](./capability-matrix.md).
 
@@ -34,9 +34,9 @@ Product IA SoT: [show-setup.md](./show-setup.md).
 3. Keep scope-chip colors on `--scope-*`.
 4. After visual changes, run the docs audit in [AGENTS.md](../../AGENTS.md#documentation).
 
-## No AI, ever
+## Owner AI
 
-No chat or copilot in the product shell. History: [../archive/maestro-architecture.md](../archive/maestro-architecture.md).
+Ensaio and Instrumento may send a conversation. Show does not. A change is written only after Confirm, through the verified queue. Scope and confirm rules: [show-setup.md](./show-setup.md). The OpenRouter key stays on the server.
 
 ## Sync and connect
 

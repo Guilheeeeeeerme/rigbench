@@ -14,31 +14,34 @@ Do **not** follow `docs/archive/prompt-v2-rigbench-palco.md` as a live briefing.
 
 ## Product (current — WIP)
 
-Static React 19 + Vite + TypeScript app. Web MIDI SysEx to a Roland GR-55. No backend.
+React 19 + Vite + TypeScript app. Web MIDI SysEx to a Roland GR-55 stays in the browser. A same-origin Node server holds the owner sign-in cookie and the OpenRouter key.
 The pedal is the only confirmed state. The browser stores the interface language (`rigbench.locale`) and nothing about the setup.
 The app opens in Brazilian Portuguese. Language policy: [docs/current/show-setup.md](./docs/current/show-setup.md) (Language).
-**No AI** in the MVP shell.
+The owner signs in. Show has no AI. Ensaio and Instrumento may propose changes; Confirm is required before a write.
 
-After connect, the GR-55 surface is **Show** and **Setup**. Product flow:
+After connect, the GR-55 surfaces are **Show**, **Ensaio**, and **Instrumento**. Product flow:
 
 ```
-Connect → Show
-            Setup
+Sign in → Connect → Show
+                      Ensaio
+                      Instrumento
 ```
 
 Product SoT: [docs/current/show-setup.md](./docs/current/show-setup.md).
 Hardware claims: [docs/current/capability-matrix.md](./docs/current/capability-matrix.md).
 Connect: [docs/current/connection-resume.md](./docs/current/connection-resume.md).
 Config scope (SYSTEM vs patch): [docs/current/gr55-config-scope.md](./docs/current/gr55-config-scope.md).
+Production origin: `https://rigbench.gflab.dev`.
 
 | Route | Role |
 | --- | --- |
 | `#/` | Redirects to **Connect** |
 | `#/conectar` | **Connect** — MIDI ports / simulated pedal in development |
-| `#/show` | **Show** — named sounds, mix, save (default after connect) |
-| `#/setup` | **Setup** — instrument/GK, sounds, recipes, mix, save |
+| `#/show` | **Show** — four bands, mix (default after connect). No Save. No conversation. |
+| `#/ensaio` | **Ensaio** — whole patch, type, prefix Save, conversation |
+| `#/instrumento` | **Instrumento** — whole mapped system, conversation |
 
-`/gr55/*` and legacy hashes (`bank`, `global`, `maestro`, `palco`, `estudio`, `configuracao`, `dispositivo`, …) redirect to Connect.
+`#/som`, `#/setup`, and `#/preparar` redirect to Ensaio. `#/palco` redirects to Show. `/gr55/*` and other legacy hashes (`bank`, `global`, `maestro`, `estudio`, `configuracao`, `dispositivo`, …) redirect to Connect.
 
 ### Authority model
 
@@ -55,7 +58,7 @@ Writes, the queue, and save: [show-setup.md](./docs/current/show-setup.md) (Conf
 - **No GPL FloorBoard** material (text, XML, skins) in the repo. Address facts only; MIT fork CASouthEast is the system-map reference (see README credits).
 - **Scope chips**: 🟠 temporary working copy · 🔵 pedal-wide system. Every control must make scope obvious.
 - **Writes**: patch and system parameters go out as verified DT1, then the readback updates the mirror. No ApplyBar / staging. No automatic USER write.
-- **No AI in the product shell.** There is no chat/copilot code (`src/maestro` was removed). Never commit API keys. Never invent SysEx addresses or live calibration meters.
+- **Owner AI** lives only in Ensaio and Instrumento. Confirm before a write. The OpenRouter key stays on the server. Never commit API keys. Never invent SysEx addresses or live calibration meters.
 - **i18n**: UI strings through `t()` / `useT()` in both dictionaries. The app opens in pt-BR. Policy: [show-setup.md](./docs/current/show-setup.md) (Language). `npm run check:copy` must pass.
 - **Data library is not code:** `docs/gr55-collection/` is a gitignored binary library. Never `git add` it, never let the app read its binaries, never rename a `.g5l`/`.mid` without its name-paired partner (see `docs/gr55-collection/AGENTS.md`).
 - Prefer targeted reads and the smallest sufficient change. Do not run broad refactors or the full test matrix unless asked.
@@ -66,7 +69,7 @@ Writes, the queue, and save: [show-setup.md](./docs/current/show-setup.md) (Conf
 | --- | --- |
 | App Redux store (connection phase only) | `src/app/store/**` |
 | Visual UI (Linear dark) | `src/app/styles.css`, `index.html`, `docs/current/ui-guidelines.md` |
-| Experience (no device imports) | `src/experience/ShowScreen.tsx`, `SetupScreen.tsx` |
+| Experience (no device imports) | `src/experience/ShowScreen.tsx`, `EnsaioScreen.tsx`, `InstrumentScreen.tsx` |
 | Intentions and the GR-55 translator | `src/intentions/`, `src/devices/gr55/intentions/` |
 | GR-55 shell | `Gr55Screen.tsx`, `AppShell.tsx`, `Gr55ShowWorkspace.tsx`, `ConnectScreen.tsx` |
 | Recipe PCM names / GK starting points | `intentions/translate.ts` (`LAYER_PCM`), `instrumentProfiles.ts` |
@@ -91,7 +94,7 @@ npm run lint # before a broad handoff
 ```
 
 Dev: Node 22 (`.nvmrc`), `npm run dev` → `http://localhost:5173`. Use **simulated pedal** when hardware is unavailable. Chrome/Edge for real Web MIDI + SysEx.
-Production builds from `main` publish to [GitHub Pages](https://guilheeeeeeerme.github.io/rigbench/). That workflow sets `VITE_BASE=/rigbench/`; local dev and preview stay at `/`.
+Production is served from `https://rigbench.gflab.dev`. Local `npm run dev` stays at `/`. Local API: `npm run dev:api`.
 
 ## Documentation
 

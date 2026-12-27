@@ -14,6 +14,8 @@ A second tab cannot take the writer lock (`navigator.locks`, name `rigbench-writ
 
 **Exit** disconnects MIDI and returns to **Connect** (`#/conectar`). Nothing about the pedal is stored to clear.
 
+Production is served from `https://rigbench.gflab.dev`. Local development stays on the Vite origin. Sign-in is required before Connect.
+
 **Sync** reads the system area, the sounding patch, and the position again. It does not copy a USER slot over the temporary patch.
 
 ## What is stored

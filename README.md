@@ -1,10 +1,10 @@
 # Rigbench
 
-Run your guitar gear from the browser, on stage and off. Rigbench is a static web app that talks
-to the device over [Web MIDI](https://developer.mozilla.org/docs/Web/API/Web_MIDI_API): there is
-no backend, and nothing you edit leaves your computer. The published app is
-[guilheeeeeeerme.github.io/rigbench](https://guilheeeeeeerme.github.io/rigbench/). Use **Chrome** on an
-Android tablet or a computer. Android USB to the GR-55 is **unmeasured** ([mobile-live-control.md](./docs/current/mobile-live-control.md)).
+Run your guitar gear from the browser, on stage and off. Rigbench talks to the device over
+[Web MIDI](https://developer.mozilla.org/docs/Web/API/Web_MIDI_API) in the browser. Sign-in and the
+owner conversation go to a same-origin server; the OpenRouter key stays on that server. The published
+app is [rigbench.gflab.dev](https://rigbench.gflab.dev/). Use **Chrome** on a computer. Android USB to
+the GR-55 is **unmeasured** ([mobile-live-control.md](./docs/current/mobile-live-control.md)).
 iPad is blocked (no Web MIDI). A GR-55 on USB with the Roland driver is the supported path on computers.
 The simulated pedal is only in `npm run dev`.
 
@@ -13,9 +13,9 @@ English. Policy: [docs/current/show-setup.md](./docs/current/show-setup.md) (Lan
 The UI is a dark Linear-inspired shell (Inter, indigo accent) — see
 [docs/current/ui-guidelines.md](./docs/current/ui-guidelines.md).
 
-| Device       | Status                                             |
-| ------------ | -------------------------------------------------- |
-| Roland GR-55 | Connect → Show / Setup (WIP); connect is a gesture |
+| Device       | Status                                                                      |
+| ------------ | --------------------------------------------------------------------------- |
+| Roland GR-55 | Sign in → Connect → Show / Ensaio / Instrumento (WIP); connect is a gesture |
 
 Contributors and coding agents: start at [AGENTS.md](./AGENTS.md), then [docs/](./docs/) —
 app specs in `docs/current/`, design history in `docs/archive/`, and the GR-55 patch/manual
@@ -23,22 +23,27 @@ library in `docs/gr55-collection/` (data, not documentation; it is not in git).
 
 ## GR-55 (WIP)
 
-Show and Setup for the GR-55. You pick named USER sounds on **Show**, prepare instrument, recipes, and new sounds on **Setup**; the app writes only the fields each intention needs, then reads them back.
+Show, Ensaio, and Instrumento for the GR-55. You pick named USER sounds on **Show**, edit the whole
+temporary patch on **Ensaio**, and edit the whole mapped system on **Instrumento**. Ensaio and Instrumento
+can take a conversation; a proposed change waits for Confirm. The app writes only the fields each
+intention needs, then reads them back.
 
 ```
-Connect (gesture, then a confirmed read) → Show
-                                              Setup
+Sign in → Connect (gesture, then a confirmed read) → Show
+                                                      Ensaio
+                                                      Instrumento
          Read again · Exit → Connect
 ```
 
 - **Connect** (`#/conectar`). [docs/current/connection-resume.md](./docs/current/connection-resume.md). Development builds can use a simulated pedal.
-- **Show** (`#/show`). Named USER sounds grid, guitar/effects mix, save. Default after connect.
-- **Setup** (`#/setup`). Instrument and GK (🔵), named sounds, recipes, mix, save. Anatomy:
+- **Show** (`#/show`). Named USER sounds in four bands, guitar/effects mix. Default after connect. No Save. No conversation.
+- **Ensaio** (`#/ensaio`). Whole patch, type, prefix Save, conversation.
+- **Instrumento** (`#/instrumento`). Whole mapped system, conversation. Anatomy:
   [docs/current/show-setup.md](./docs/current/show-setup.md).
 - **Authority.** The screen follows the last confirmed reading. A send acknowledgement is not enough.
   Connect, Exit, and Sync: [docs/current/connection-resume.md](./docs/current/connection-resume.md).
 - **Exit.** Top-left: disconnect and return to Connect. Ports are not remembered.
-- **No AI** in this MVP. `/gr55/*` and legacy hashes redirect to Connect.
+- `/gr55/*` and other legacy hashes redirect to Connect. `#/som`, `#/setup`, and `#/preparar` redirect to Ensaio. `#/palco` redirects to Show.
 
 Product SoT: [docs/current/show-setup.md](./docs/current/show-setup.md).
 Hardware claims: [docs/current/capability-matrix.md](./docs/current/capability-matrix.md).
@@ -63,7 +68,7 @@ misbehaves on a real GR-55, please open an issue with the firmware version and w
   are shown as "a preset chosen on the pedal" and never written.
 - **Bass mode GK sets.** Only the name and the pickup are editable; the rest of the bass layout
   is not settled, so it is left to the pedal.
-- **No string meter.** Show and Setup do not draw level, accuracy, or latency. You hear the change.
+- **No string meter.** Show, Ensaio, and Instrumento do not draw level, accuracy, or latency. You hear the change.
 - **Save.** “Saved and verified” means the USER slot we read back matched. It does not yet mean the
   sound is still there after the pedal is switched off. See the capability matrix.
 - **Panel patch changes.** The screen shows the time of the last check. Without a message from the
@@ -114,7 +119,7 @@ Open the address Vite prints (`http://localhost:5173`), pick the GR-55, allow MI
 choose the pedal's input and output ports.
 
 In the development build the connection screen also offers **Use a simulated pedal**, which lets
-you walk connect, Show, Setup, and a verified USER save with no hardware attached.
+you walk connect, Show, Ensaio, Instrumento, and a verified USER save with no hardware attached.
 
 | Script                  | What it does                                                       |
 | ----------------------- | ------------------------------------------------------------------ |
@@ -134,15 +139,15 @@ src/
   app/            Redux connection phase, styles
   shell/          Browser gate, device picker, language switch
   copy/           en.ts (key schema) and pt-BR.ts; the app opens in pt-BR
-  experience/     Show and Setup screens. They do not import a device or SysEx
+  experience/     Show, Ensaio, and Instrumento screens. They do not import a device or SysEx
   intentions/     Shared intention types
   session/        Serial queue, tab lock, storage allow-list
   midi/           Web MIDI access; the session that queues RQ1/DT1 messages 20 ms apart
   protocol/       Roland SysEx and the GR-55 patch address map (see Credits)
   devices/gr55/   GR-55 adapter and screens:
-    Gr55Screen.tsx, routes.ts     shell: Connect · Show · Setup; /gr55/* → Connect
-    AppShell.tsx                  app bar: Exit · Show | Setup · Sync
-    Gr55ShowWorkspace.tsx         binds the GR-55 session to Show / Setup
+    Gr55Screen.tsx, routes.ts     shell: Connect · Show · Ensaio · Instrumento; /gr55/* → Connect
+    AppShell.tsx                  app bar: Exit · Show | Ensaio | Instrumento · Sync
+    Gr55ShowWorkspace.tsx         binds the GR-55 session to Show / Ensaio / Instrumento
     ConnectScreen.tsx             MIDI port picker (+ simulated pedal in DEV)
     intentions/                   recipes and the confirmed-read session
     AdvancedPatchEditor.tsx       parameter editor on the same queue
@@ -153,9 +158,9 @@ src/
     fakeDevice.ts                 simulated pedal for tests and the dev build
 ```
 
-Show and Setup read what a patch holds from the address map and change it with musician-level
-controls; `pages.ts` stays the locale-free field-key source of truth for validation (Advanced escape
-hatch, not linked from Show or Setup).
+Show, Ensaio, and Instrumento read what a patch or the system holds from the address map and change it
+with musician-level controls; `pages.ts` stays the locale-free field-key source of truth for
+validation (Advanced escape hatch, not linked from those rooms).
 
 Every string the interface shows lives in `src/copy/`. Language policy:
 [docs/current/show-setup.md](./docs/current/show-setup.md) (Language).

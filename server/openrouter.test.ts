@@ -50,5 +50,8 @@ test('completeChat posts Bearer token and returns message content', async () => 
   expect(capturedInit?.method).toBe('POST');
   const headers = capturedInit?.headers as Record<string, string>;
   expect(headers.Authorization).toBe(`Bearer ${dummyKey}`);
+  expect(JSON.parse(String(capturedInit?.body))).toMatchObject({
+    response_format: { type: 'json_object' },
+  });
   expect(content).toBe('{"kind":"text","text":"ok"}');
 });

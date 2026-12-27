@@ -20,6 +20,7 @@ export async function completeChat(input: {
     },
     body: JSON.stringify({
       model: input.model,
+      response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: input.system },
         { role: 'user', content: input.user },
@@ -32,17 +33,44 @@ export async function completeChat(input: {
   const payload = (await response.json()) as {
     choices?: Array<{ message?: { content?: unknown } }>;
   };
-  const content = payload.choices?.[0]?.message?.content;
-  if (typeof content !== 'string') {
+  const content = messageText(payload.choices?.[0]?.message?.content);
+  if (!content) {
     throw new Error('upstream');
   }
   return content;
 }
 
+function messageText(content: unknown): string | undefined {
+  if (typeof content === 'string') {
+    return content;
+  }
+  if (!Array.isArray(content)) {
+    return undefined;
+  }
+  const text = content
+    .map((part) => {
+      if (typeof part === 'string') {
+        return part;
+      }
+      if (part && typeof part === 'object' && 'text' in part && typeof part.text === 'string') {
+        return part.text;
+      }
+      return '';
+    })
+    .join('');
+  return text || undefined;
+}
+
 function unwrapModelJson(raw: string): string {
   const trimmed = raw.trim();
-  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  return fenced ? fenced[1].trim() : trimmed;
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  const candidate = fenced ? fenced[1].trim() : trimmed;
+  const start = candidate.indexOf('{');
+  const end = candidate.lastIndexOf('}');
+  if (start >= 0 && end > start) {
+    return candidate.slice(start, end + 1);
+  }
+  return candidate;
 }
 
 export function parseAiReply(raw: string): AiReply {

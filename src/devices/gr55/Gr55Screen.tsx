@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../app/store/hooks';
 import { setPhase } from '../../app/store/slices/connectionSlice';
 import { AppShell } from './AppShell';
-import { connectRoute, setupRoute, showRoute } from './routes';
+import { connectRoute, instrumentoRoute, setupRoute, showRoute, somRoute } from './routes';
 import { SystemProvider } from './SystemParts';
 import { ConnectScreen } from './ConnectScreen';
 import { getLiveConnection, retainLiveConnection } from './connectionRuntime';
@@ -41,7 +41,12 @@ export default function Gr55Screen() {
 
   const { editor, system } = live;
 
-  if (path === `/${showRoute}` || path === `/${setupRoute}`) {
+  if (
+    path === `/${showRoute}` ||
+    path === `/${setupRoute}` ||
+    path === `/${somRoute}` ||
+    path === `/${instrumentoRoute}`
+  ) {
     return (
       <SystemProvider value={system}>
         <AppShell editor={editor} />

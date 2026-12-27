@@ -14,7 +14,7 @@ function inSystem(address: number): boolean {
   return address >= SYSTEM_ADDRESS && address < SYSTEM_ADDRESS + SYSTEM_SPAN;
 }
 
-function hostWithSystemConfirm(
+export function hostWithSystemConfirm(
   host: FieldHost,
   confirmSystemWrite: (fieldLabel: string) => boolean,
 ): FieldHost {

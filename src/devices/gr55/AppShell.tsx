@@ -7,7 +7,7 @@ import { disconnectPedal } from './connectionThunks';
 import { LocaleSwitch } from '../../shell/LocaleSwitch';
 import { Gr55ShowWorkspace } from './Gr55ShowWorkspace';
 import { createGr55Session } from './intentions/session';
-import { setupRoute, showRoute } from './routes';
+import { instrumentoRoute, showRoute, somRoute } from './routes';
 import { useSystem } from './SystemParts';
 
 function errorText(error: unknown): string {
@@ -75,7 +75,9 @@ export function AppShell({ editor }: { editor: Gr55Editor }) {
         <nav className="app-shell-nav">
           <NavLink to={`/${showRoute}`}>{t('show.nav')}</NavLink>
           <span aria-hidden="true"> | </span>
-          <NavLink to={`/${setupRoute}`}>{t('setup.nav')}</NavLink>
+          <NavLink to={`/${somRoute}`}>{t('som.nav')}</NavLink>
+          <span aria-hidden="true"> | </span>
+          <NavLink to={`/${instrumentoRoute}`}>{t('instrumento.nav')}</NavLink>
         </nav>
         <div className="app-shell-actions">
           <LocaleSwitch inline />
@@ -100,6 +102,7 @@ export function AppShell({ editor }: { editor: Gr55Editor }) {
       <div className="app-shell-body">
         <section className="app-main" aria-label={t('gr55.mvp.title')}>
           <Gr55ShowWorkspace
+            editor={editor}
             session={session}
             catalogNonce={catalogNonce}
             onError={setError}

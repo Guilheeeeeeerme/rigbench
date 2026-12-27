@@ -116,6 +116,11 @@ export const ptBR: typeof en = {
       vlink: 'V-LINK',
       ez: 'Som EZ',
     },
+    systemPages: {
+      common: 'Comum',
+      pedals: 'Pedais/GK CTL',
+      gkSet: (number: number) => `GK Set ${number}`,
+    },
   },
   enums: {
     puType: {
@@ -290,13 +295,22 @@ export const ptBR: typeof en = {
     nav: 'Palco',
     guitar: 'Guitarra',
     effects: 'Efeitos',
-    empty: 'Ainda não há sons USER com nome. Prepare um em Preparar.',
+    empty: 'Ainda não há sons USER com nome. Prepare um em Som.',
     goSetup: 'Abrir Preparar',
     scanFailed: 'Não foi possível ler os sons USER com nome no pedal.',
     retryScan: 'Tentar de novo',
     noEffectsMix: 'Este som não tem mix de efeitos para ajustar.',
     guitarOn: 'Guitarra ligada',
     effectsOn: 'Efeitos ligados',
+  },
+  som: {
+    nav: 'Som',
+    open: 'Abrir Som',
+  },
+  instrumento: {
+    nav: 'Instrumento',
+    systemConfirm: (field: string) =>
+      `Isso altera o pedal inteiro (${field}). Continuar?`,
   },
   setup: {
     nav: 'Preparar',

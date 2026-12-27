@@ -20,17 +20,16 @@ function systemSection(struct: StructReference, slug: string): Section {
 }
 
 export function buildSystemPages(t: Translate): Page[] {
-  void t;
   const reference = (struct: unknown) => struct as StructReference;
   const pages: Page[] = [
     {
       id: 'common',
-      title: SYSTEM.common.definition.description,
+      title: t('gr55.systemPages.common'),
       sections: [systemSection(reference(SYSTEM.common), 'common')],
     },
     {
       id: 'pedals',
-      title: SYSTEM.pedals.definition.description,
+      title: t('gr55.systemPages.pedals'),
       sections: [systemSection(reference(SYSTEM.pedals), 'pedals')],
     },
   ];
@@ -38,7 +37,7 @@ export function buildSystemPages(t: Translate): Page[] {
     const set = reference(gkSet(index));
     pages.push({
       id: `gk-${index}`,
-      title: set.definition.description,
+      title: t('gr55.systemPages.gkSet', index),
       sections: [systemSection(set, `gk-${index}`)],
     });
   }

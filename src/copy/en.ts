@@ -115,6 +115,11 @@ export const en = {
       vlink: 'V-LINK',
       ez: 'EZ sound',
     },
+    systemPages: {
+      common: 'Common',
+      pedals: 'Pedal/GK CTL',
+      gkSet: (number: number) => `GK Set ${number}`,
+    },
   },
   // Labels for the pedal's own value lists. A value missing here shows as the pedal words it.
   enums: {
@@ -290,13 +295,22 @@ export const en = {
     nav: 'Show',
     guitar: 'Guitar',
     effects: 'Effects',
-    empty: 'No named USER sounds yet. Prepare one in Setup.',
+    empty: 'No named USER sounds yet. Prepare one in Som.',
     goSetup: 'Open Setup',
     scanFailed: 'Could not read the named USER sounds from the pedal.',
     retryScan: 'Try again',
     noEffectsMix: 'This sound has no effects mix to scale.',
     guitarOn: 'Guitar on',
     effectsOn: 'Effects on',
+  },
+  som: {
+    nav: 'Som',
+    open: 'Open Som',
+  },
+  instrumento: {
+    nav: 'Instrumento',
+    systemConfirm: (field: string) =>
+      `This changes the whole pedal (${field}). Continue?`,
   },
   setup: {
     nav: 'Setup',

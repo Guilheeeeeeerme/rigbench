@@ -96,7 +96,7 @@ export function ShowScreen(props: {
         <div className="show-empty">
           <p>{t('show.empty')}</p>
           <button type="button" disabled={busy} onClick={props.onOpenSetup}>
-            {t('show.goSetup')}
+            {t('som.open')}
           </button>
         </div>
       ) : (

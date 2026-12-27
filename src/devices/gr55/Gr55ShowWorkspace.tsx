@@ -1,19 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLocale, useT } from '../../copy';
-import { SetupScreen, type SetupInstrument } from '../../experience/SetupScreen';
+import { InstrumentScreen } from '../../experience/InstrumentScreen';
+import { SomScreen } from '../../experience/SomScreen';
 import { ShowScreen } from '../../experience/ShowScreen';
+import type { SetupInstrument } from '../../experience/SetupScreen';
 import { firstEmptyUserSlot, namedUserSlots, type UserSlotName } from '../../show/userCatalog';
+import type { Gr55Editor } from './editor';
 import type { createGr55Session } from './intentions/session';
 import { INSTRUMENT_PROFILES, PIEZO_BRAND_OPTIONS, calibrationOf } from './instrumentProfiles';
-import { setupRoute } from './routes';
+import { instrumentoRoute, somRoute } from './routes';
+import { useSystem } from './SystemParts';
+import { verifiedFieldHost } from './verifiedFieldHost';
 
 export function Gr55ShowWorkspace({
+  editor,
   session,
   catalogNonce,
   onError,
   onScanBusy,
 }: {
+  editor: Gr55Editor;
   session: ReturnType<typeof createGr55Session>;
   catalogNonce: number;
   onError: (error: unknown) => void;
@@ -23,7 +30,10 @@ export function Gr55ShowWorkspace({
   const locale = useLocale();
   const navigate = useNavigate();
   const location = useLocation();
-  const onSetup = location.pathname === `/${setupRoute}`;
+  const system = useSystem();
+  const path = location.pathname;
+  const room =
+    path === `/${somRoute}` ? 'som' : path === `/${instrumentoRoute}` ? 'instrumento' : 'show';
   const [fullCatalog, setFullCatalog] = useState<UserSlotName[]>([]);
   const [catalog, setCatalog] = useState<UserSlotName[]>([]);
   const [scanning, setScanning] = useState(true);
@@ -31,6 +41,10 @@ export function Gr55ShowWorkspace({
   const [catalogFailed, setCatalogFailed] = useState(false);
   const scanGen = useRef(0);
   const scanAbort = useRef<AbortController | null>(null);
+  const host = useMemo(
+    () => verifiedFieldHost(session, editor, system, onError),
+    [session, editor, system, onError],
+  );
   const instruments = useMemo<SetupInstrument[]>(
     () =>
       INSTRUMENT_PROFILES.map((profile) => {
@@ -130,42 +144,42 @@ export function Gr55ShowWorkspace({
     },
   };
 
+  const catalogProps = {
+    catalog,
+    catalogFailed,
+    onRetryScan: () => {
+      void refreshCatalog();
+    },
+    onSelectSlot: (slot: number) => {
+      void session.selectSlot(slot);
+    },
+  };
+
   return (
     <fieldset className="show-room-host" disabled={scanning}>
-      {onSetup ? (
-        <SetupScreen
+      {room === 'som' ? (
+        <SomScreen
           session={session}
-          instruments={instruments}
-          catalog={catalog}
+          editor={editor}
+          host={host}
           firstEmptyUserSlot={firstEmptyUserSlot(fullCatalog)}
-          catalogFailed={catalogFailed}
-          onRetryScan={() => {
-            void refreshCatalog();
-          }}
-          onSelectSlot={(slot) => {
-            void session.selectSlot(slot);
-          }}
           onNewSound={async (slot, name) => {
             const selected = await session.selectSlot(slot);
             if (!selected.ok) return selected;
             return session.writePatchName(name);
           }}
+          {...catalogProps}
           {...mix}
         />
+      ) : room === 'instrumento' ? (
+        <InstrumentScreen session={session} host={host} instruments={instruments} />
       ) : (
         <ShowScreen
           session={session}
-          catalog={catalog}
-          onSelectSlot={(slot) => {
-            void session.selectSlot(slot);
-          }}
           onOpenSetup={() => {
-            void navigate(`/${setupRoute}`);
+            void navigate(`/${somRoute}`);
           }}
-          catalogFailed={catalogFailed}
-          onRetryScan={() => {
-            void refreshCatalog();
-          }}
+          {...catalogProps}
           {...mix}
         />
       )}

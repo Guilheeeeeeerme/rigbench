@@ -8,7 +8,7 @@ test('proposal card confirms inside the conversation', () => {
   expect(source).toMatch(/applyCatalogChanges/);
 });
 
-test('Palco does not import the conversation panel', () => {
+test('Show does not import the conversation panel', () => {
   const source = readFileSync(new URL('./ShowScreen.tsx', import.meta.url), 'utf8');
   expect(source).not.toMatch(/ConversationPanel/);
 });

@@ -176,11 +176,14 @@ export function Gr55ShowWorkspace({
       ) : (
         <ShowScreen
           session={session}
-          onOpenSetup={() => {
+          onOpenEnsaio={() => {
             void navigate(`/${ensaioRoute}`);
           }}
           {...catalogProps}
-          {...mix}
+          onGuitarOn={mix.onGuitarOn}
+          onEffectsOn={mix.onEffectsOn}
+          onGuitarLevel={mix.onGuitarLevel}
+          onEffectsFader={mix.onEffectsFader}
         />
       )}
     </fieldset>

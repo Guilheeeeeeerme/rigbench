@@ -3,6 +3,7 @@ import { useT } from '../copy';
 import type { Translate } from '../copy';
 import type { IntentionSession } from '../intentions/types';
 import { snapshotIsSilent } from '../show/mix';
+import { bandUserSlots, displaySoundName } from '../show/soundKind';
 
 function phaseLabel(t: Translate, phase: string): string {
   switch (phase) {
@@ -32,8 +33,7 @@ export function ShowScreen(props: {
   onEffectsOn: (on: boolean) => void;
   onGuitarLevel: (level: number) => void;
   onEffectsFader: (fader: number) => void;
-  onSave: () => void;
-  onOpenSetup: () => void;
+  onOpenEnsaio: () => void;
   catalogFailed: boolean;
   onRetryScan: () => void;
 }): JSX.Element {
@@ -58,6 +58,14 @@ export function ShowScreen(props: {
   const silentMix = confirmed ? snapshotIsSilent(confirmed.effectsSnapshot) : true;
   const [guitarLevel, setGuitarLevel] = useState(confirmed?.normalLevel ?? 0);
   const [effectsFader, setEffectsFader] = useState(confirmed?.effectsFader ?? 0);
+  const titleName = displaySoundName(confirmed?.patchName ?? '');
+  const bands = bandUserSlots(props.catalog);
+  const sections = [
+    ['song', t('show.songs'), bands.song],
+    ['solo', t('show.solos'), bands.solo],
+    ['clear', t('show.clear'), bands.clear],
+    ['other', t('show.other'), bands.other],
+  ] as const;
 
   useEffect(() => {
     if (!confirmed) return;
@@ -69,7 +77,7 @@ export function ShowScreen(props: {
     <div className="show-room">
       <header className="show-head">
         <div className="show-title">
-          <h1>{confirmed?.patchName || t('intention.unnamed')}</h1>
+          <h1>{titleName || t('intention.unnamed')}</h1>
           <p>
             {confirmed?.slotLabel}
             <span className="now-phase">{phaseLabel(t, state.phase)}</span>
@@ -95,24 +103,33 @@ export function ShowScreen(props: {
       ) : props.catalog.length === 0 ? (
         <div className="show-empty">
           <p>{t('show.empty')}</p>
-          <button type="button" disabled={busy} onClick={props.onOpenSetup}>
-            {t('som.open')}
+          <button type="button" disabled={busy} onClick={props.onOpenEnsaio}>
+            {t('show.openEnsaio')}
           </button>
         </div>
       ) : (
-        <div className="show-grid">
-          {props.catalog.map((entry) => (
-            <button
-              key={entry.slot}
-              type="button"
-              className={confirmed?.userSlot === entry.slot ? 'is-selected' : undefined}
-              aria-pressed={confirmed?.userSlot === entry.slot}
-              disabled={busy}
-              onClick={() => props.onSelectSlot(entry.slot)}
-            >
-              {entry.name}
-            </button>
-          ))}
+        <div className="show-catalog">
+          {sections.map(([id, label, entries]) =>
+            entries.length === 0 ? null : (
+              <section key={id} className="show-band">
+                <h2>{label}</h2>
+                <div className="show-grid">
+                  {entries.map((entry) => (
+                    <button
+                      key={entry.slot}
+                      type="button"
+                      className={confirmed?.userSlot === entry.slot ? 'is-selected' : undefined}
+                      aria-pressed={confirmed?.userSlot === entry.slot}
+                      disabled={busy}
+                      onClick={() => props.onSelectSlot(entry.slot)}
+                    >
+                      {displaySoundName(entry.name)}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ),
+          )}
         </div>
       )}
 
@@ -171,19 +188,6 @@ export function ShowScreen(props: {
           {silentMix && <p className="hint">{t('show.noEffectsMix')}</p>}
         </section>
       </div>
-
-      <footer className="show-save">
-        <button
-          type="button"
-          className="primary"
-          disabled={busy || confirmed?.userSlot == null}
-          onClick={props.onSave}
-        >
-          {t('intention.save')}
-          {confirmed?.tempDiffersFromUser ? <span className="now-dot" aria-hidden="true" /> : null}
-        </button>
-        <p className="hint">{t('intention.powerOff')}</p>
-      </footer>
     </div>
   );
 }

@@ -49,6 +49,11 @@ describe('copy dictionaries', () => {
     expect(empty(en)).toEqual([]);
     expect(empty(ptBR)).toEqual([]);
   });
+
+  it('pt-BR translates the delay page title', async () => {
+    const { ptBR } = await import('./pt-BR');
+    expect(ptBR.gr55.pages.delay).toBe('Atraso');
+  });
 });
 
 describe('t', () => {
@@ -68,6 +73,10 @@ describe('t', () => {
     setLocale('pt-BR');
     expect(t('gr55.workspace.unsavedChanges', 1)).toBe('1 alteração não gravada');
     expect(t('gr55.workspace.unsavedChanges', 3)).toBe('3 alterações não gravadas');
+  });
+
+  it('en keeps the delay page title as Delay', () => {
+    expect(en.gr55.pages.delay).toBe('Delay');
   });
 
   it('opens in Brazilian Portuguese unless a stored choice says otherwise', () => {

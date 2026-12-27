@@ -4,7 +4,8 @@ export const en = {
   app: {
     name: 'Rigbench',
     tagline: 'Control the GR-55 from the tablet, over MIDI.',
-    footer: 'Runs in your browser. Nothing you edit leaves this computer.',
+    footer:
+      'Pedal edits stay on this computer and the pedal. Chat text goes to the Rigbench server and OpenRouter.',
     notFound: 'There is nothing at this address.',
     backHome: 'All devices',
   },
@@ -15,14 +16,14 @@ export const en = {
   gate: {
     noWebMidi: {
       title: 'This browser cannot talk to MIDI devices',
-      body: 'Rigbench needs Web MIDI. Use Chrome on an Android tablet, or Chrome or Edge on a computer. iPhone and iPad still have no Web MIDI.',
+      body: 'Rigbench needs Web MIDI. Use Chrome on Android, or Chrome or Edge on a computer. iPhone and iPad have no Web MIDI.',
     },
     insecure: {
       title: 'MIDI needs a secure page',
-      body: 'Browsers only allow MIDI on pages served over HTTPS or from localhost. Open Rigbench from its https:// address, or from http://localhost when running it yourself.',
+      body: 'MIDI needs HTTPS or localhost. Open Rigbench over https://, or http://localhost when running it locally.',
     },
     firefoxNotice:
-      'Firefox asks for an extra permission before the page can talk MIDI to the pedal. Allow it when prompted, or Rigbench cannot reach the pedal.',
+      'Firefox needs an extra MIDI permission. Allow it when asked, or Rigbench cannot reach the pedal.',
   },
   home: {
     title: 'Pick your device',
@@ -55,7 +56,7 @@ export const en = {
     lost: 'The connection to the pedal failed.',
     otherTab: 'Another tab of this app already controls the pedal. Close it, then connect here.',
     persistence:
-      'Automatic saving has not been measured on this GR-55. After you are connected, use Save and verify. That checks the USER slot we read back. It does not promise the sound survives a power cycle until that is tested on the hardware.',
+      'Power-off persistence is not verified on this GR-55 yet. After connecting, Save and verify on the pedal.',
     ready: 'Ready',
   },
   gr55: {
@@ -73,14 +74,12 @@ export const en = {
     /** Header control: pull system + working copy from the pedal (USER memory when on a slot). */
     sync: 'Read again',
     syncBusy: 'Reading…',
-    syncHint:
-      'Read the sounding patch and the system from the pedal. This does not replace them with a stored slot.',
+    syncHint: 'Reload the live patch and system from the pedal. Does not load a stored USER slot over them.',
     authorityPedal: 'Confirmed on the pedal',
     workspace: {
       /** Scope chip: this control edits the working copy, which the pedal loses on a patch switch. */
       workingCopy: 'Working copy',
-      workingCopyHint:
-        'This is the patch the pedal is sounding right now. It lives only while this patch is selected: the pedal throws it away when you switch patches.',
+      workingCopyHint: 'The patch sounding now. The pedal drops it when you switch patches.',
       /** Scope chip: this control is device-wide, not per patch. */
       pedal: 'Pedal',
       pedalHint: 'Pedal-wide setting. The same for every patch.',
@@ -259,7 +258,7 @@ export const en = {
     sens: 'SENS',
     puType: 'PU TYPE',
     scale: 'Scale (mm)',
-    powerOff: 'A verified save does not promise the sound survives switching the pedal off.',
+    powerOff: 'A verified save does not guarantee the sound survives power-off.',
     scopePatch: 'This patch',
     scopeSystem: 'Whole pedal',
     scopeBoth: 'This patch and the whole pedal',

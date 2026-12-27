@@ -111,8 +111,10 @@ export function buildSystemPrompt(locale: 'en' | 'pt-BR', room: 'patch' | 'syste
     'Include saveSlot only when the owner asks to save a USER slot.',
     'Use only fieldId values present in the snapshot.',
     'Never invent addresses.',
-    'Som is patch; Instrumento is system.',
-    room === 'patch' ? 'The current room is Som (patch).' : 'The current room is Instrumento (system).',
+    'Ensaio is patch; Instrumento is system.',
+    room === 'patch'
+      ? 'The current room is Ensaio (patch).'
+      : 'The current room is Instrumento (system).',
   ].join(' ');
 }
 
@@ -147,7 +149,11 @@ function parseChange(value: unknown): { fieldId: string; value: string | number 
     throw new Error('invalid reply');
   }
   const rawValue = obj.value;
-  if (typeof rawValue !== 'string' && typeof rawValue !== 'number' && typeof rawValue !== 'boolean') {
+  if (
+    typeof rawValue !== 'string' &&
+    typeof rawValue !== 'number' &&
+    typeof rawValue !== 'boolean'
+  ) {
     throw new Error('invalid reply');
   }
   return { fieldId: obj.fieldId, value: rawValue };

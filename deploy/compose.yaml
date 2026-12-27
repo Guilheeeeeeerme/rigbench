@@ -1,0 +1,31 @@
+services:
+  rigbench:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: rigbench:local
+    container_name: rigbench
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    user: '1000:1000'
+    env_file:
+      - /opt/rigbench/secrets/production.env
+    environment:
+      RIGBENCH_HOST: '0.0.0.0'
+      RIGBENCH_PORT: '8787'
+      RIGBENCH_STATIC_DIR: /app/dist
+      RIGBENCH_OPENROUTER_KEY_FILE: /run/secrets/openrouter-key.txt
+    volumes:
+      - /opt/rigbench/secrets/openrouter-key.txt:/run/secrets/openrouter-key.txt:ro
+    networks:
+      - decision-service_public
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  decision-service_public:
+    external: true

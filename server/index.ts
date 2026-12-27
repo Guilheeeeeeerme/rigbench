@@ -1,3 +1,4 @@
+import { readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import {
   createSessionCookie,
@@ -13,9 +14,12 @@ import {
   resolveOpenRouterApiKey,
   resolveOpenRouterModel,
 } from './openrouter.ts';
+import { contentTypeFor, resolveStaticPath } from './staticPath.ts';
 
-const HOST = '127.0.0.1';
-const PORT = 8787;
+const HOST = process.env.RIGBENCH_HOST?.trim() || '127.0.0.1';
+const PORT = Number(process.env.RIGBENCH_PORT || 8787);
+const STATIC_DIR = process.env.RIGBENCH_STATIC_DIR?.trim();
+const MAX_BODY_BYTES = 512 * 1024;
 const UNAUTHORIZED_BODY = JSON.stringify({ error: 'unauthorized' });
 
 function sendUnauthorized(res: ServerResponse): void {
@@ -46,14 +50,49 @@ function cookieHeader(req: IncomingMessage): string | undefined {
 
 async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
+  let size = 0;
   for await (const chunk of req) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+    const buffer = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+    size += buffer.length;
+    if (size > MAX_BODY_BYTES) {
+      throw new Error('too large');
+    }
+    chunks.push(buffer);
   }
   const raw = Buffer.concat(chunks).toString('utf8');
   if (!raw) {
     return {};
   }
   return JSON.parse(raw) as unknown;
+}
+
+function serveStatic(reqPath: string, res: ServerResponse): boolean {
+  if (!STATIC_DIR) {
+    return false;
+  }
+  const filePath = resolveStaticPath(STATIC_DIR, reqPath);
+  if (!filePath) {
+    res.writeHead(400);
+    res.end();
+    return true;
+  }
+  try {
+    const stat = statSync(filePath);
+    if (!stat.isFile()) {
+      return false;
+    }
+    const body = readFileSync(filePath);
+    res.writeHead(200, {
+      'Content-Type': contentTypeFor(filePath),
+      'Cache-Control': filePath.endsWith('index.html')
+        ? 'no-store'
+        : 'public, max-age=31536000, immutable',
+    });
+    res.end(body);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function passwordFromBody(body: unknown): string {
@@ -74,7 +113,7 @@ function configuredAuth(): { hash: string; secret: string } | undefined {
 }
 
 async function handleLogin(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  let password = '';
+  let password: string;
   try {
     password = passwordFromBody(await readJsonBody(req));
   } catch {
@@ -108,9 +147,7 @@ function hasValidSession(req: IncomingMessage): boolean {
   return Boolean(auth && readSessionCookie(auth.secret, cookieHeader(req), Date.now()));
 }
 
-function chatRequestFromBody(
-  body: unknown,
-):
+function chatRequestFromBody(body: unknown):
   | {
       room: 'patch' | 'system';
       locale: 'en' | 'pt-BR';
@@ -197,6 +234,9 @@ const server = createServer((req, res) => {
     }
     if (method === 'POST' && path === '/api/ai/chat') {
       await handleAiChat(req, res);
+      return;
+    }
+    if ((method === 'GET' || method === 'HEAD') && serveStatic(path, res)) {
       return;
     }
     res.writeHead(404);

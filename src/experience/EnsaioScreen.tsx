@@ -2,6 +2,12 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type JSX } from 're
 import { useT } from '../copy';
 import type { OperationResult } from '../intentions/types';
 import { snapshotIsSilent } from '../show/mix';
+import {
+  displaySoundName,
+  prefixedUserName,
+  soundKindFromName,
+  type SoundKind,
+} from '../show/soundKind';
 import type { FieldHost } from '../devices/gr55/FieldControl';
 import type { GkMode, Gr55Editor } from '../devices/gr55/editor';
 import type { Gr55IntentionSession } from '../devices/gr55/intentions/session';
@@ -9,7 +15,9 @@ import { buildPages } from '../devices/gr55/pages';
 import { ConversationPanel } from './ConversationPanel';
 import { GroupStack } from './GroupStack';
 
-export function SomScreen(props: {
+const KINDS: readonly SoundKind[] = ['song', 'solo', 'clear'];
+
+export function EnsaioScreen(props: {
   session: Gr55IntentionSession;
   editor: Gr55Editor;
   host: FieldHost;
@@ -23,7 +31,7 @@ export function SomScreen(props: {
   onEffectsOn: (on: boolean) => void;
   onGuitarLevel: (level: number) => void;
   onEffectsFader: (fader: number) => void;
-  onSave: () => void;
+  onSave: (prefixedName: string) => void;
 }): JSX.Element {
   const t = useT();
   const state = useSyncExternalStore(
@@ -49,18 +57,32 @@ export function SomScreen(props: {
   const [notice, setNotice] = useState<string>();
   const [naming, setNaming] = useState(false);
   const [soundName, setSoundName] = useState('');
+  const [kind, setKind] = useState<SoundKind | null>(
+    confirmed ? soundKindFromName(confirmed.patchName) : null,
+  );
+  const displayName = displaySoundName(confirmed?.patchName ?? '');
   const gkMode = useSyncExternalStore(
     props.editor.subscribe,
     () => props.editor.gkMode,
     () => props.editor.gkMode,
   ) as GkMode;
   const pages = useMemo(() => buildPages(gkMode, t), [gkMode, t]);
+  const kindLabel = (id: SoundKind) =>
+    id === 'song'
+      ? t('ensaio.kindSong')
+      : id === 'solo'
+        ? t('ensaio.kindSolo')
+        : t('ensaio.kindClear');
 
   useEffect(() => {
     if (!confirmed) return;
     setGuitarLevel(confirmed.normalLevel);
     setEffectsFader(confirmed.effectsFader);
   }, [confirmed]);
+
+  useEffect(() => {
+    setKind(confirmed ? soundKindFromName(confirmed.patchName) : null);
+  }, [confirmed?.userSlot, confirmed?.patchName]);
 
   const report = (result: OperationResult) => {
     if (result.ok) {
@@ -111,6 +133,7 @@ export function SomScreen(props: {
               {t('gr55.workspace.workingCopy')}
             </span>
           </header>
+          <p>{displayName || t('intention.unnamed')}</p>
 
           {props.catalogFailed ? (
             <div className="show-empty show-scan-failed" role="alert">
@@ -131,7 +154,7 @@ export function SomScreen(props: {
                     disabled={busy}
                     onClick={() => props.onSelectSlot(entry.slot)}
                   >
-                    {entry.name}
+                    {displaySoundName(entry.name)}
                   </button>
                 ))}
               </div>
@@ -150,7 +173,7 @@ export function SomScreen(props: {
                     <input
                       type="text"
                       value={soundName}
-                      maxLength={16}
+                      maxLength={14}
                       disabled={busy}
                       onChange={(event) => setSoundName(event.target.value)}
                     />
@@ -240,11 +263,33 @@ export function SomScreen(props: {
           </div>
 
           <footer className="show-save">
+            <div role="group" aria-label={t('ensaio.kind')} className="setup-actions">
+              {KINDS.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={kind === id}
+                  disabled={busy}
+                  onClick={() => setKind(id)}
+                >
+                  {kindLabel(id)}
+                </button>
+              ))}
+            </div>
+            {kind == null ? <p className="hint">{t('ensaio.needKind')}</p> : null}
             <button
               type="button"
               className="primary"
-              disabled={busy || confirmed?.userSlot == null}
-              onClick={props.onSave}
+              disabled={
+                busy ||
+                confirmed?.userSlot == null ||
+                kind == null ||
+                displayName.trim().length === 0
+              }
+              onClick={() => {
+                if (kind == null) return;
+                props.onSave(prefixedUserName(kind, displayName));
+              }}
             >
               {t('intention.save')}
               {confirmed?.tempDiffersFromUser ? (
@@ -265,6 +310,12 @@ export function SomScreen(props: {
           host={props.host}
           ready={Boolean(confirmed) && !state.blocked}
           midiLocked={busy}
+          beforeSave={async () => {
+            if (kind == null || displayName.trim().length === 0) {
+              return { ok: false, code: 'failed' };
+            }
+            return props.session.writePatchName(prefixedUserName(kind, displayName));
+          }}
         />
       </aside>
     </div>

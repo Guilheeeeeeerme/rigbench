@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLocale, useT } from '../../copy';
 import { InstrumentScreen } from '../../experience/InstrumentScreen';
-import { SomScreen } from '../../experience/SomScreen';
+import { EnsaioScreen } from '../../experience/EnsaioScreen';
 import { ShowScreen } from '../../experience/ShowScreen';
 import type { SetupInstrument } from '../../experience/SetupScreen';
 import { firstEmptyUserSlot, namedUserSlots, type UserSlotName } from '../../show/userCatalog';
@@ -135,11 +135,14 @@ export function Gr55ShowWorkspace({
     onEffectsFader: (fader: number) => {
       void session.setEffectsFader(fader);
     },
-    onSave: () => {
+    onSave: (prefixedName: string) => {
       const slot = session.getState().confirmed?.userSlot;
       if (slot == null) return;
-      void session.save(slot).then((result) => {
-        if (result.ok) void refreshCatalog();
+      void session.writePatchName(prefixedName).then((named) => {
+        if (!named.ok) return;
+        void session.save(slot).then((result) => {
+          if (result.ok) void refreshCatalog();
+        });
       });
     },
   };
@@ -158,7 +161,7 @@ export function Gr55ShowWorkspace({
   return (
     <fieldset className="show-room-host" disabled={scanning}>
       {room === 'som' ? (
-        <SomScreen
+        <EnsaioScreen
           session={session}
           editor={editor}
           host={host}

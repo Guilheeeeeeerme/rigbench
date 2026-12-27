@@ -5,9 +5,15 @@ import { validateProposal } from '../ai/validateProposal';
 import { useLocale, useT } from '../copy';
 import type { FieldHost } from '../devices/gr55/FieldControl';
 import type { GkMode } from '../devices/gr55/editor';
-import { fieldById, patchCatalog, systemCatalog, type RoomScope } from '../devices/gr55/fieldCatalog';
+import {
+  fieldById,
+  patchCatalog,
+  systemCatalog,
+  type RoomScope,
+} from '../devices/gr55/fieldCatalog';
 import type { Gr55IntentionSession } from '../devices/gr55/intentions/session';
 import type { PatchSnapshot } from '../devices/gr55/patchSnapshot';
+import type { OperationResult } from '../intentions/types';
 
 const USER_SLOT_MAX = 296;
 
@@ -81,6 +87,7 @@ export function ConversationPanel(props: {
   host: FieldHost;
   ready: boolean;
   midiLocked: boolean;
+  beforeSave?: () => Promise<OperationResult>;
 }): JSX.Element {
   const t = useT();
   const locale = useLocale();
@@ -162,6 +169,13 @@ export function ConversationPanel(props: {
       return;
     }
     if (proposal.saveSlot != null) {
+      if (props.beforeSave) {
+        const named = await props.beforeSave();
+        if (!named.ok) {
+          setError(t('intention.failed'));
+          return;
+        }
+      }
       const saved = await props.session.save(proposal.saveSlot);
       if (!saved.ok) {
         setError(t('intention.saveFailed'));
@@ -234,7 +248,11 @@ export function ConversationPanel(props: {
             onChange={(event) => setDraft(event.target.value)}
           />
         </label>
-        <button type="submit" className="primary" disabled={!props.ready || sending || !draft.trim()}>
+        <button
+          type="submit"
+          className="primary"
+          disabled={!props.ready || sending || !draft.trim()}
+        >
           {t('ai.send')}
         </button>
       </form>

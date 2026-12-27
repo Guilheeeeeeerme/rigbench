@@ -335,10 +335,6 @@ export const ptBR: typeof en = {
     change: (field: string, from: string, to: string) => `${field}: ${from} → ${to}`,
     saveSlot: (slot: number) => `Depois gravar no USER ${slot}`,
   },
-  som: {
-    nav: 'Som',
-    open: 'Abrir Som',
-  },
   instrumento: {
     nav: 'Instrumento',
     systemConfirm: (field: string) => `Isso altera o pedal inteiro (${field}). Continuar?`,

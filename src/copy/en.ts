@@ -335,10 +335,6 @@ export const en = {
     change: (field: string, from: string, to: string) => `${field}: ${from} → ${to}`,
     saveSlot: (slot: number) => `Then save to USER ${slot}`,
   },
-  som: {
-    nav: 'Som',
-    open: 'Open Som',
-  },
   instrumento: {
     nav: 'Instrumento',
     systemConfirm: (field: string) => `This changes the whole pedal (${field}). Continue?`,

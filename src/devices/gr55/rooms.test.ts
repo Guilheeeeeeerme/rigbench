@@ -9,7 +9,10 @@ test('the shell links Show, Ensaio, and Instrumento', () => {
   expect(source).not.toMatch(/somRoute/);
 });
 
-test('Som does not mount recipes', () => {
-  const source = readFileSync(new URL('../../experience/SomScreen.tsx', import.meta.url), 'utf8');
+test('Ensaio does not mount recipes', () => {
+  const source = readFileSync(
+    new URL('../../experience/EnsaioScreen.tsx', import.meta.url),
+    'utf8',
+  );
   expect(source).not.toMatch(/nylon-harmonica-exp/);
 });

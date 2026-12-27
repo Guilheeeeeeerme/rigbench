@@ -81,7 +81,8 @@ export const en = {
     /** Header control: pull system + working copy from the pedal (USER memory when on a slot). */
     sync: 'Read again',
     syncBusy: 'Reading…',
-    syncHint: 'Reload the live patch and system from the pedal. Does not load a stored USER slot over them.',
+    syncHint:
+      'Reload the live patch and system from the pedal. Does not load a stored USER slot over them.',
     authorityPedal: 'Confirmed on the pedal',
     workspace: {
       /** Scope chip: this control edits the working copy, which the pedal loses on a patch switch. */
@@ -301,13 +302,27 @@ export const en = {
     nav: 'Show',
     guitar: 'Guitar',
     effects: 'Effects',
-    empty: 'No named USER sounds yet. Prepare one in Som.',
+    empty: 'No named USER sounds yet. Prepare one in Ensaio.',
     goSetup: 'Open Setup',
+    openEnsaio: 'Open Ensaio',
+    songs: 'Songs',
+    solos: 'Solos and complements',
+    clear: 'Clear modes',
+    other: 'Other',
     scanFailed: 'Could not read the named USER sounds from the pedal.',
     retryScan: 'Try again',
     noEffectsMix: 'This sound has no effects mix to scale.',
     guitarOn: 'Guitar on',
     effectsOn: 'Effects on',
+  },
+  ensaio: {
+    nav: 'Ensaio',
+    open: 'Open Ensaio',
+    kind: 'Type',
+    kindSong: 'Song',
+    kindSolo: 'Solo or complement',
+    kindClear: 'Clear mode',
+    needKind: 'Choose Song, Solo, or Clear before saving.',
   },
   ai: {
     title: 'Conversation',
@@ -326,8 +341,7 @@ export const en = {
   },
   instrumento: {
     nav: 'Instrumento',
-    systemConfirm: (field: string) =>
-      `This changes the whole pedal (${field}). Continue?`,
+    systemConfirm: (field: string) => `This changes the whole pedal (${field}). Continue?`,
   },
   setup: {
     nav: 'Setup',

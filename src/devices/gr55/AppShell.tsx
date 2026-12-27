@@ -75,7 +75,7 @@ export function AppShell({ editor }: { editor: Gr55Editor }) {
         <nav className="app-shell-nav">
           <NavLink to={`/${showRoute}`}>{t('show.nav')}</NavLink>
           <span aria-hidden="true"> | </span>
-          <NavLink to={`/${ensaioRoute}`}>{t('som.nav')}</NavLink>
+          <NavLink to={`/${ensaioRoute}`}>{t('ensaio.nav')}</NavLink>
           <span aria-hidden="true"> | </span>
           <NavLink to={`/${instrumentoRoute}`}>{t('instrumento.nav')}</NavLink>
         </nav>

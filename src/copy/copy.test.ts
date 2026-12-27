@@ -54,6 +54,16 @@ describe('copy dictionaries', () => {
     const { ptBR } = await import('./pt-BR');
     expect(ptBR.gr55.pages.delay).toBe('Atraso');
   });
+
+  it('names the three connected rooms', async () => {
+    const { en } = await import('./en');
+    const { ptBR } = await import('./pt-BR');
+    expect(en.show.nav).toBe('Show');
+    expect(ptBR.show.nav).toBe('Show');
+    expect(en.ensaio.nav).toBe('Ensaio');
+    expect(ptBR.ensaio.nav).toBe('Ensaio');
+    expect(en.instrumento.nav).toBe('Instrumento');
+  });
 });
 
 describe('t', () => {

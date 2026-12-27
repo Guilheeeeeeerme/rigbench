@@ -299,16 +299,30 @@ export const ptBR: typeof en = {
     },
   },
   show: {
-    nav: 'Palco',
+    nav: 'Show',
     guitar: 'Guitarra',
     effects: 'Efeitos',
-    empty: 'Ainda não há sons USER com nome. Prepare um em Som.',
+    empty: 'Ainda não há sons USER com nome. Prepare um em Ensaio.',
     goSetup: 'Abrir Preparar',
+    openEnsaio: 'Abrir Ensaio',
+    songs: 'Músicas',
+    solos: 'Solos e complementos',
+    clear: 'Modos claros',
+    other: 'Outros',
     scanFailed: 'Não foi possível ler os sons USER com nome no pedal.',
     retryScan: 'Tentar de novo',
     noEffectsMix: 'Este som não tem mix de efeitos para ajustar.',
     guitarOn: 'Guitarra ligada',
     effectsOn: 'Efeitos ligados',
+  },
+  ensaio: {
+    nav: 'Ensaio',
+    open: 'Abrir Ensaio',
+    kind: 'Tipo',
+    kindSong: 'Música',
+    kindSolo: 'Solo ou complemento',
+    kindClear: 'Modo claro',
+    needKind: 'Escolha Música, Solo ou Claro antes de gravar.',
   },
   ai: {
     title: 'Conversa',
@@ -327,8 +341,7 @@ export const ptBR: typeof en = {
   },
   instrumento: {
     nav: 'Instrumento',
-    systemConfirm: (field: string) =>
-      `Isso altera o pedal inteiro (${field}). Continuar?`,
+    systemConfirm: (field: string) => `Isso altera o pedal inteiro (${field}). Continuar?`,
   },
   setup: {
     nav: 'Preparar',

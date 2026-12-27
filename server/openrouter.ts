@@ -105,11 +105,13 @@ export function parseAiReply(raw: string): AiReply {
 export function buildSystemPrompt(locale: 'en' | 'pt-BR', room: 'patch' | 'system'): string {
   return [
     `Reply in ${locale}.`,
-    'Return JSON only.',
+    'Return JSON only, with this exact shape and no other keys.',
+    'Questions and comparisons: {"kind":"text","text":"..."}.',
+    'Change requests: {"kind":"proposal","text":"...","changes":[{"fieldId":"...","value":40}]}.',
+    'Include saveSlot only when the owner asks to save a USER slot.',
     'Use only fieldId values present in the snapshot.',
     'Never invent addresses.',
     'Som is patch; Instrumento is system.',
-    'Questions and comparisons are kind: "text".',
     room === 'patch' ? 'The current room is Som (patch).' : 'The current room is Instrumento (system).',
   ].join(' ');
 }

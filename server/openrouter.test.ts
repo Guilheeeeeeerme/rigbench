@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import { completeChat, parseAiReply } from './openrouter';
+import { buildSystemPrompt, completeChat, parseAiReply } from './openrouter';
+
+test('system prompt names the exact JSON reply shape', () => {
+  const prompt = buildSystemPrompt('pt-BR', 'patch');
+  expect(prompt).toContain('{"kind":"text","text":"..."}');
+  expect(prompt).toContain(
+    '{"kind":"proposal","text":"...","changes":[{"fieldId":"...","value":40}]}',
+  );
+  expect(prompt).toContain('saveSlot');
+});
 
 test('parses a text reply', () => {
   expect(parseAiReply('{"kind":"text","text":"Delay is 20"}')).toEqual({

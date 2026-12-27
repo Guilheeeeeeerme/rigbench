@@ -43,7 +43,7 @@ Sign in → Connect (gesture, then a confirmed read) → Show
 - **Authority.** The screen follows the last confirmed reading. A send acknowledgement is not enough.
   Connect, Exit, and Sync: [docs/current/connection-resume.md](./docs/current/connection-resume.md).
 - **Exit.** Top-left: disconnect and return to Connect. Ports are not remembered.
-- `/gr55/*` and other legacy hashes redirect to Connect. `#/som`, `#/setup`, and `#/preparar` redirect to Ensaio. `#/palco` redirects to Show.
+- `/gr55/*` redirects to Connect. Unknown hashes show not found. `#/som`, `#/setup`, and `#/preparar` redirect to Ensaio. `#/palco` redirects to Show.
 
 Product SoT: [docs/current/show-setup.md](./docs/current/show-setup.md).
 Hardware claims: [docs/current/capability-matrix.md](./docs/current/capability-matrix.md).
@@ -145,7 +145,7 @@ src/
   midi/           Web MIDI access; the session that queues RQ1/DT1 messages 20 ms apart
   protocol/       Roland SysEx and the GR-55 patch address map (see Credits)
   devices/gr55/   GR-55 adapter and screens:
-    Gr55Screen.tsx, routes.ts     shell: Connect · Show · Ensaio · Instrumento; /gr55/* → Connect
+    Gr55Screen.tsx, routes.ts     shell: Connect · Show · Ensaio · Instrumento; /gr55/* → Connect; unknown hashes → Not found
     AppShell.tsx                  app bar: Exit · Show | Ensaio | Instrumento · Sync
     Gr55ShowWorkspace.tsx         binds the GR-55 session to Show / Ensaio / Instrumento
     ConnectScreen.tsx             MIDI port picker (+ simulated pedal in DEV)

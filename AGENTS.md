@@ -41,7 +41,7 @@ Production origin: `https://rigbench.gflab.dev`.
 | `#/ensaio` | **Ensaio** — whole patch, type, prefix Save, conversation |
 | `#/instrumento` | **Instrumento** — whole mapped system, conversation |
 
-`#/som`, `#/setup`, and `#/preparar` redirect to Ensaio. `#/palco` redirects to Show. `/gr55/*` and other legacy hashes (`bank`, `global`, `maestro`, `estudio`, `configuracao`, `dispositivo`, …) redirect to Connect.
+`#/som`, `#/setup`, and `#/preparar` redirect to Ensaio. `#/palco` redirects to Show. `/gr55/*` redirects to Connect. Other unknown hashes (`bank`, `global`, `maestro`, `estudio`, `configuracao`, `dispositivo`, …) show **Not found**.
 
 ### Authority model
 

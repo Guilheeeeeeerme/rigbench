@@ -37,6 +37,7 @@ Sign in
 
 - **`/`** and **`#/gr55/*`** redirect to Connect. There is no device Home in the live routes.
 - **`#/som`**, **`#/setup`**, and **`#/preparar`** redirect to **Ensaio**. **`#/palco`** redirects to **Show**.
+- **Unknown hashes** (for example `bank`, `global`, `maestro`, `estudio`, `configuracao`, `dispositivo`) are not live routes; the app shows **Not found**.
 - After a successful connect, the app lands on **Show**. Show, Ensaio, and Instrumento share one connected session: mix snapshot, queue, and catalog survive room nav.
 - **Exit** disconnects MIDI and returns to **Connect** (`#/conectar`). Ports are not remembered.
 - **Sync** re-reads system, the sounding patch, and position without copying a USER slot over the temporary patch.
@@ -45,8 +46,6 @@ Sign in
 Top bar while connected: **Exit** · **Show | Ensaio | Instrumento** · language switch · authority hint · **Read again** (sync).
 
 One word shows the phase on the sounding patch: Confirmed, Checking, Applying, Saved, Uncertain.
-
-Legacy hash segments (`bank`, `global`, `maestro`, `estudio`, `configuracao`, `dispositivo`, …) are not live routes.
 
 ## Show (`#/show`)
 

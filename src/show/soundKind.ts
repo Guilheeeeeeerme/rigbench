@@ -29,9 +29,7 @@ export function prefixedUserName(kind: SoundKind, displayName: string): string {
   return `${PREFIX[kind]}${body}`.slice(0, 16);
 }
 
-export function bandUserSlots(
-  entries: readonly UserSlotName[],
-): Record<ShowBand, UserSlotName[]> {
+export function bandUserSlots(entries: readonly UserSlotName[]): Record<ShowBand, UserSlotName[]> {
   const bands: Record<ShowBand, UserSlotName[]> = {
     song: [],
     solo: [],

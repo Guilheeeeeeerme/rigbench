@@ -1,10 +1,5 @@
 import { expect, test } from 'vitest';
-import {
-  bandUserSlots,
-  displaySoundName,
-  prefixedUserName,
-  soundKindFromName,
-} from './soundKind';
+import { bandUserSlots, displaySoundName, prefixedUserName, soundKindFromName } from './soundKind';
 
 test('M S C plus a space select the band; MAsian stays Other', () => {
   expect(soundKindFromName('M Asian DADGAD')).toBe('song');

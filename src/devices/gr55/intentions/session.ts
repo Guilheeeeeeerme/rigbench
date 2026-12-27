@@ -38,6 +38,8 @@ const MUTE = true;
 const SOUND = false;
 /** Ceiling for 297 USER probes. Not a measured pedal limit. */
 const CATALOG_SCAN_TIMEOUT_MS = 180_000;
+/** Ceiling for a mapped system + patch reread. The 12s queue default is too short for that read in the browser. */
+const FULL_READ_TIMEOUT_MS = 60_000;
 
 export interface Gr55IntentionSession extends IntentionSession {
   writeField(field: FieldReference<FieldType<unknown>>, value: unknown): Promise<OperationResult>;
@@ -134,13 +136,18 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
   }
 
   async function reread(): Promise<void> {
-    await queue.run('read', 'read', async () => {
-      await system.load();
-      await editor.readSystem();
-      await editor.readPatch();
-      await editor.readPatchLocation();
-      await reloadView(true);
-    });
+    await queue.run(
+      'read',
+      'read',
+      async () => {
+        await system.load();
+        await editor.readSystem();
+        await editor.readPatch();
+        await editor.readPatchLocation();
+        await reloadView(true);
+      },
+      { timeoutMs: FULL_READ_TIMEOUT_MS },
+    );
   }
 
   async function applyChanges(
@@ -219,15 +226,20 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
     async selectSlot(slot: number): Promise<OperationResult> {
       if (queue.snapshot().blocked) return { ok: false, code: 'blocked' };
       try {
-        await queue.run('read', 'read', async () => {
-          holdRemoteMirror(true);
-          try {
-            await editor.loadUserSlotIntoWorkingCopy(slot);
-          } finally {
-            holdRemoteMirror(false);
-          }
-          await reloadView(true);
-        });
+        await queue.run(
+          'read',
+          'read',
+          async () => {
+            holdRemoteMirror(true);
+            try {
+              await editor.loadUserSlotIntoWorkingCopy(slot);
+            } finally {
+              holdRemoteMirror(false);
+            }
+            await reloadView(true);
+          },
+          { timeoutMs: FULL_READ_TIMEOUT_MS },
+        );
         return { ok: true };
       } catch (error) {
         return mapError(error);
@@ -236,17 +248,22 @@ export function createGr55Session(editor: Gr55Editor, system: Gr55System): Gr55I
     async save(slot: number): Promise<OperationResult> {
       if (queue.snapshot().blocked) return { ok: false, code: 'blocked' };
       try {
-        await queue.run('save', 'save', async () => {
-          holdRemoteMirror(true);
-          try {
-            const verified = await editor.writeToUserSlotVerified(slot);
-            if (!verified.ok) throw new MismatchError();
-            await editor.readPatchLocation();
-          } finally {
-            holdRemoteMirror(false);
-          }
-          await reloadView(true);
-        });
+        await queue.run(
+          'save',
+          'save',
+          async () => {
+            holdRemoteMirror(true);
+            try {
+              const verified = await editor.writeToUserSlotVerified(slot);
+              if (!verified.ok) throw new MismatchError();
+              await editor.readPatchLocation();
+            } finally {
+              holdRemoteMirror(false);
+            }
+            await reloadView(true);
+          },
+          { timeoutMs: FULL_READ_TIMEOUT_MS },
+        );
         return { ok: true };
       } catch (error) {
         return mapError(error);

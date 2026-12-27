@@ -88,7 +88,11 @@ export class FakeGr55 implements MidiInputLike, MidiOutputLike {
     const message = Uint8Array.from(data);
     this.received.push([...message]);
     if (this.answers) {
-      setTimeout(() => this.handle(message), this.replyDelayMs);
+      if (this.replyDelayMs === 0) {
+        queueMicrotask(() => this.handle(message));
+      } else {
+        setTimeout(() => this.handle(message), this.replyDelayMs);
+      }
     }
   }
 

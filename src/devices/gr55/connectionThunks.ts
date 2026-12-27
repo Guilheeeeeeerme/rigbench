@@ -104,6 +104,7 @@ export function requestMidiAccess() {
 export interface ConnectPortsArgs {
   input: MidiInputLike;
   output: MidiOutputLike;
+  gapMs?: number;
 }
 
 function connectWithPorts(args: ConnectPortsArgs) {
@@ -145,7 +146,9 @@ function connectWithPorts(args: ConnectPortsArgs) {
         return false;
       }
 
-      session = new MidiSession(args.input, args.output, config, identity.deviceId);
+      session = new MidiSession(args.input, args.output, config, identity.deviceId, {
+        gapMs: args.gapMs,
+      });
       const editor = new Gr55Editor(session, () => {
         if (stillHere()) {
           dispatch(setProblem('lost'));
@@ -229,7 +232,7 @@ export function connectSimulatedPedal() {
     }
     const { FakeGr55 } = await import('./fakeDevice');
     const pedal = new FakeGr55();
-    return dispatch(connectWithPorts({ input: pedal, output: pedal }));
+    return dispatch(connectWithPorts({ input: pedal, output: pedal, gapMs: 0 }));
   };
 }
 

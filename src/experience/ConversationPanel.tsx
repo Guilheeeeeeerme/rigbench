@@ -88,6 +88,7 @@ export function ConversationPanel(props: {
   ready: boolean;
   midiLocked: boolean;
   beforeSave?: () => Promise<OperationResult>;
+  afterSave?: () => void;
 }): JSX.Element {
   const t = useT();
   const locale = useLocale();
@@ -182,6 +183,7 @@ export function ConversationPanel(props: {
         setProposal(null);
         return;
       }
+      props.afterSave?.();
     }
     setProposal(null);
     setError(undefined);

@@ -8,6 +8,7 @@ test('Ensaio saves with a type prefix and keeps the conversation', () => {
   expect(source).toMatch(/maxLength=\{14\}/);
   expect(source).toMatch(/ConversationPanel/);
   expect(source).toMatch(/beforeSave/);
+  expect(source).toMatch(/afterSave=\{props\.onCatalogRefresh\}/);
   expect(source).not.toMatch(/nylon-harmonica-exp/);
 });
 

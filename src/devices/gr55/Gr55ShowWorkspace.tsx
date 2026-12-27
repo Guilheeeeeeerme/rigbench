@@ -171,6 +171,9 @@ export function Gr55ShowWorkspace({
             if (!selected.ok) return selected;
             return session.writePatchName(name);
           }}
+          onCatalogRefresh={() => {
+            void refreshCatalog();
+          }}
           {...catalogProps}
           {...mix}
         />

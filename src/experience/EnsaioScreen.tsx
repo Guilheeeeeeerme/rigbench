@@ -32,6 +32,7 @@ export function EnsaioScreen(props: {
   onGuitarLevel: (level: number) => void;
   onEffectsFader: (fader: number) => void;
   onSave: (prefixedName: string) => void;
+  onCatalogRefresh: () => void;
 }): JSX.Element {
   const t = useT();
   const state = useSyncExternalStore(
@@ -316,6 +317,7 @@ export function EnsaioScreen(props: {
             }
             return props.session.writePatchName(prefixedUserName(kind, displayName));
           }}
+          afterSave={props.onCatalogRefresh}
         />
       </aside>
     </div>

@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, test } from 'vitest';
+import { expect, test } from 'vitest';
 
-test('the shell links Palco, Som, and Instrumento', () => {
+test('the shell links Show, Ensaio, and Instrumento', () => {
   const source = readFileSync(new URL('./AppShell.tsx', import.meta.url), 'utf8');
-  expect(source).toMatch(/somRoute/);
+  expect(source).toMatch(/ensaioRoute/);
   expect(source).toMatch(/instrumentoRoute/);
   expect(source).not.toMatch(/setupRoute/);
+  expect(source).not.toMatch(/somRoute/);
 });
 
 test('Som does not mount recipes', () => {

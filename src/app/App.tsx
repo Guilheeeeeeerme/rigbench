@@ -51,11 +51,13 @@ export function App() {
                 <Route path="/conectar" element={<Gr55Screen />} />
                 <Route element={<Gr55Screen />}>
                   <Route path="/show" />
-                  <Route path="/som" />
+                  <Route path="/ensaio" />
                   <Route path="/instrumento" />
                 </Route>
-                <Route path="/setup" element={<Navigate to="/som" replace />} />
-                <Route path="/preparar" element={<Navigate to="/som" replace />} />
+                <Route path="/som" element={<Navigate to="/ensaio" replace />} />
+                <Route path="/setup" element={<Navigate to="/ensaio" replace />} />
+                <Route path="/preparar" element={<Navigate to="/ensaio" replace />} />
+                <Route path="/palco" element={<Navigate to="/show" replace />} />
                 <Route path="/gr55/*" element={<Navigate to="/conectar" replace />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>

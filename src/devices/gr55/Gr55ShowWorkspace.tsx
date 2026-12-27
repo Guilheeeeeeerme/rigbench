@@ -9,7 +9,7 @@ import { firstEmptyUserSlot, namedUserSlots, type UserSlotName } from '../../sho
 import type { Gr55Editor } from './editor';
 import type { createGr55Session } from './intentions/session';
 import { INSTRUMENT_PROFILES, PIEZO_BRAND_OPTIONS, calibrationOf } from './instrumentProfiles';
-import { instrumentoRoute, somRoute } from './routes';
+import { ensaioRoute, instrumentoRoute } from './routes';
 import { useSystem } from './SystemParts';
 import { verifiedFieldHost } from './verifiedFieldHost';
 
@@ -33,7 +33,7 @@ export function Gr55ShowWorkspace({
   const system = useSystem();
   const path = location.pathname;
   const room =
-    path === `/${somRoute}` ? 'som' : path === `/${instrumentoRoute}` ? 'instrumento' : 'show';
+    path === `/${ensaioRoute}` ? 'som' : path === `/${instrumentoRoute}` ? 'instrumento' : 'show';
   const [fullCatalog, setFullCatalog] = useState<UserSlotName[]>([]);
   const [catalog, setCatalog] = useState<UserSlotName[]>([]);
   const [scanning, setScanning] = useState(true);
@@ -172,17 +172,12 @@ export function Gr55ShowWorkspace({
           {...mix}
         />
       ) : room === 'instrumento' ? (
-        <InstrumentScreen
-          session={session}
-          editor={editor}
-          host={host}
-          instruments={instruments}
-        />
+        <InstrumentScreen session={session} editor={editor} host={host} instruments={instruments} />
       ) : (
         <ShowScreen
           session={session}
           onOpenSetup={() => {
-            void navigate(`/${somRoute}`);
+            void navigate(`/${ensaioRoute}`);
           }}
           {...catalogProps}
           {...mix}

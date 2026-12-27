@@ -7,7 +7,7 @@ import { disconnectPedal } from './connectionThunks';
 import { LocaleSwitch } from '../../shell/LocaleSwitch';
 import { Gr55ShowWorkspace } from './Gr55ShowWorkspace';
 import { createGr55Session } from './intentions/session';
-import { instrumentoRoute, showRoute, somRoute } from './routes';
+import { ensaioRoute, instrumentoRoute, showRoute } from './routes';
 import { useSystem } from './SystemParts';
 
 function errorText(error: unknown): string {
@@ -75,7 +75,7 @@ export function AppShell({ editor }: { editor: Gr55Editor }) {
         <nav className="app-shell-nav">
           <NavLink to={`/${showRoute}`}>{t('show.nav')}</NavLink>
           <span aria-hidden="true"> | </span>
-          <NavLink to={`/${somRoute}`}>{t('som.nav')}</NavLink>
+          <NavLink to={`/${ensaioRoute}`}>{t('som.nav')}</NavLink>
           <span aria-hidden="true"> | </span>
           <NavLink to={`/${instrumentoRoute}`}>{t('instrumento.nav')}</NavLink>
         </nav>

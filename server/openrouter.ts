@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { AiReply } from '../src/ai/types.ts';
 
-export const DEFAULT_OPENROUTER_MODEL = 'google/gemini-2.5-flash';
+export const DEFAULT_OPENROUTER_MODEL = 'google/gemini-3.5-flash';
 const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 export async function completeChat(input: {

@@ -16,5 +16,6 @@ describe('GR-55 routes', () => {
     expect(source).toMatch(/path="\/som"/);
     expect(source).toMatch(/path="\/instrumento"/);
     expect(source).toMatch(/path="\/setup".*Navigate to="\/som"/);
+    expect(source).toMatch(/path="\/preparar".*Navigate to="\/som"/);
   });
 });

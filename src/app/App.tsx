@@ -36,6 +36,7 @@ export function App() {
                 <Route path="/instrumento" />
               </Route>
               <Route path="/setup" element={<Navigate to="/som" replace />} />
+              <Route path="/preparar" element={<Navigate to="/som" replace />} />
               <Route path="/gr55/*" element={<Navigate to="/conectar" replace />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

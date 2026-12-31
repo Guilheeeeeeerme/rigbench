@@ -1,3 +1,5 @@
+**Status:** executed historical plan. Not the live origin. Production origin is `https://rigbench.gflab.dev`. Live SoT is `docs/current/show-setup.md`. Do not recreate `rigbench.ferredemo.dev`.
+
 # GR-55 Som, Instrumento, and Owner AI Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

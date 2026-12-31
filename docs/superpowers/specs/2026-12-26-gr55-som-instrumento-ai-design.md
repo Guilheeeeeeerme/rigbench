@@ -1,8 +1,10 @@
 # GR-55 Som, Instrumento, and owner AI — design
 
 **Date:** 2026-12-26  
-**Status:** Superseded for room names. Palco / Som became Show / Ensaio in [2026-12-27-gr55-instrumento-ensaio-show-design.md](./2026-12-27-gr55-instrumento-ensaio-show-design.md). Live SoT is `docs/current/show-setup.md`. Public origin is `https://rigbench.gflab.dev`; `ferredemo.dev` is retired.  
+**Status:** Historical. Superseded for room names. Palco / Som became Show / Ensaio in [2026-12-27-gr55-instrumento-ensaio-show-design.md](./2026-12-27-gr55-instrumento-ensaio-show-design.md). Live SoT is `docs/current/show-setup.md`. Public origin is `https://rigbench.gflab.dev`; `ferredemo.dev` is retired.  
 **Scope:** Replace Setup with two rooms (Som and Instrumento), keep Palco as the live show surface, host the whole app on Hostinger, and let the single owner configure the GR-55 with a scoped AI conversation.
+
+The Public URL lines below are historical. They are not the live origin.
 
 This spec supersedes the Setup half of [2026-12-26-gr55-tablet-show-design.md](./2026-12-26-gr55-tablet-show-design.md) and the live “No AI” MVP shell. Until implementation lands, code and `docs/current/` remain the live SoT.
 
